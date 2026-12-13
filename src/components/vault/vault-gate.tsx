@@ -11,7 +11,12 @@ import {
   WrongSecretError,
   type VaultRecord,
 } from "@/lib/vault/crypto";
-import { insertVault, isMissingTable, updateVaultPassphrase } from "@/lib/vault/store";
+import {
+  insertVault,
+  isMissingTable,
+  updateVaultPassphrase,
+  VaultStoreError,
+} from "@/lib/vault/store";
 import { AUTO_LOCK_MINUTES, useVaultContext } from "./vault-provider";
 
 const MIN_PASSPHRASE = 10;
@@ -26,9 +31,16 @@ function checkPassphrase(passphrase: string, confirm: string) {
 }
 
 function storeErrorMessage(error: unknown) {
-  return isMissingTable(error)
-    ? "טבלת הכספת עדיין לא קיימת במסד הנתונים. צריך להריץ את הקובץ 0002_vaults.sql ב-Supabase."
-    : GENERIC_ERROR;
+  if (isMissingTable(error)) {
+    return "טבלת הכספת עדיין לא קיימת במסד הנתונים. צריך להריץ את הקובץ 0002_vaults.sql ב-Supabase.";
+  }
+  // During development, show the technical reason to make setup problems easy to fix.
+  // It contains only an error code and message, never vault secrets.
+  if (process.env.NODE_ENV === "development" && error instanceof Error) {
+    const code = error instanceof VaultStoreError && error.code ? ` [${error.code}]` : "";
+    return `${GENERIC_ERROR} (פרטים למפתח:${code} ${error.message})`;
+  }
+  return GENERIC_ERROR;
 }
 
 /** Shows the vault screens until the vault is unlocked, then the page itself. */
