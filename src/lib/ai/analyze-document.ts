@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { DocumentAnalysis, ExtractedField } from "@/lib/ai/analysis-types";
+import { AiError, anthropic, toAiError } from "@/lib/ai/errors";
 
 // Sends one document to Claude and returns a structured analysis.
 // Privacy: nothing here logs or stores the document or the result. The caller
@@ -56,27 +57,14 @@ naturally in another language (names, codes, English terms as they appear in the
   If the document is very long, transcribe the first 20,000 characters.
 If the file is not a document at all, say so in the summary and return an empty fields list.`;
 
-export class AnalyzeError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
-let client: Anthropic | null = null;
-
-export function isAiConfigured() {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}
+export { AiError as AnalyzeError, isAiConfigured } from "@/lib/ai/errors";
 
 export async function analyzeDocument(input: {
   data: Uint8Array;
   mediaType: "application/pdf" | "image/jpeg" | "image/png" | "image/webp";
   categories: string[];
 }): Promise<DocumentAnalysis> {
-  client ??= new Anthropic();
+  const client = anthropic();
   const base64 = Buffer.from(input.data).toString("base64");
 
   const fileBlock: Anthropic.Beta.BetaContentBlockParam =
@@ -111,35 +99,21 @@ export async function analyzeDocument(input: {
       })
       .finalMessage();
   } catch (err) {
-    // Log only the error type and status, never request or response content.
-    if (err instanceof Anthropic.APIError) {
-      console.error("analyze: Claude API error", err.status, err.constructor.name);
-      if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-        throw new AnalyzeError("מפתח ה-API של Claude לא תקין. צריך לבדוק את ההגדרות בשרת.", 503);
-      }
-      if (err instanceof Anthropic.RateLimitError) {
-        throw new AnalyzeError("יותר מדי בקשות כרגע. נסה שוב בעוד דקה.", 429);
-      }
-      if (err instanceof Anthropic.BadRequestError) {
-        throw new AnalyzeError(
-          "Claude לא הצליח לקרוא את הקובץ. ייתכן שהוא פגום, מוגן בסיסמה או ארוך מדי.",
-          422,
-        );
-      }
-      throw new AnalyzeError("שירות ה-AI לא זמין כרגע. נסה שוב בעוד כמה דקות.", 502);
+    const error = toAiError(err, "analyze");
+    if (err instanceof Anthropic.BadRequestError) {
+      throw new AiError("Claude לא הצליח לקרוא את הקובץ. ייתכן שהוא פגום, מוגן בסיסמה או ארוך מדי.", 422);
     }
-    console.error("analyze: unexpected error", err instanceof Error ? err.name : typeof err);
-    throw new AnalyzeError("הניתוח נכשל. נסה שוב.", 500);
+    throw error.status === 500 ? new AiError("הניתוח נכשל. נסה שוב.", 500) : error;
   }
 
   if (message.stop_reason === "refusal") {
-    throw new AnalyzeError("לא ניתן לנתח את המסמך הזה באופן אוטומטי.", 422);
+    throw new AiError("לא ניתן לנתח את המסמך הזה באופן אוטומטי.", 422);
   }
   if (message.stop_reason === "max_tokens") {
-    throw new AnalyzeError("המסמך ארוך מדי לניתוח אוטומטי.", 422);
+    throw new AiError("המסמך ארוך מדי לניתוח אוטומטי.", 422);
   }
   const parsed = message.parsed_output;
-  if (!parsed) throw new AnalyzeError("התשובה מ-Claude לא הייתה תקינה. נסה שוב.", 502);
+  if (!parsed) throw new AiError("התשובה מ-Claude לא הייתה תקינה. נסה שוב.", 502);
 
   return normalize(parsed);
 }

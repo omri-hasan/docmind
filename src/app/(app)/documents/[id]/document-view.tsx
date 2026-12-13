@@ -10,6 +10,7 @@ import { useCatalog } from "@/components/catalog/catalog-provider";
 import { analyzeDocument } from "@/lib/documents/analyze";
 import { AnalysisPanel } from "./analysis-panel";
 import { ReviewForm } from "./review-form";
+import { DocumentChat } from "./document-chat";
 import {
   deleteDocument,
   DocumentError,
@@ -282,6 +283,8 @@ export function DocumentView({ id }: { id: string }) {
             }}
           />
         ))}
+
+      {doc && !analyzing && <DocumentChat doc={doc} />}
 
       {doc && !fileUrl && !error && (
         <p role="status" className="mt-6 text-muted">
