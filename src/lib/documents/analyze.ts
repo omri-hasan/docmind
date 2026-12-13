@@ -82,8 +82,14 @@ export async function analyzeDocument(
     }
     const analysis = body as DocumentAnalysis;
 
+    // A document the user already reviewed keeps the title they chose.
+    const reviewed = Boolean(item.meta?.categoryId);
     const meta: DocumentMeta | null = item.meta
-      ? { ...item.meta, title: analysis.title || item.meta.title, category: analysis.category }
+      ? {
+          ...item.meta,
+          title: reviewed ? item.meta.title : analysis.title || item.meta.title,
+          category: analysis.category,
+        }
       : null;
 
     const update: Record<string, string> = {

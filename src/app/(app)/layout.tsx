@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { CatalogProvider } from "@/components/catalog/catalog-provider";
 import { LockButton, VaultGate } from "@/components/vault/vault-gate";
 import { VaultProvider } from "@/components/vault/vault-provider";
 import { getCurrentUser } from "@/lib/auth";
@@ -33,7 +34,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex flex-1">
           <SideNav />
           <main id="main" className="min-w-0 flex-1 p-4 pb-24 md:p-8">
-            <VaultGate>{children}</VaultGate>
+            <VaultGate>
+              <CatalogProvider>{children}</CatalogProvider>
+            </VaultGate>
           </main>
         </div>
 

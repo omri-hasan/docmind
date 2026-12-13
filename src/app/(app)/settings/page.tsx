@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, Tags } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "../../login/actions";
 
@@ -24,6 +24,17 @@ export default function SettingsPage() {
           <AccountDetails />
         </Suspense>
       </div>
+
+      <Link
+        href="/settings/catalog"
+        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-slate-50"
+      >
+        <span>
+          <span className="block font-semibold">קטגוריות ותגיות</span>
+          <span className="mt-1 block text-sm text-muted">הוספה, שינוי שם ומחיקה</span>
+        </span>
+        <Tags size={20} aria-hidden="true" className="shrink-0 text-muted" />
+      </Link>
 
       <form action={signOut}>
         <button

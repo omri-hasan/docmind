@@ -43,8 +43,10 @@ export type ExtractedField = {
   kind: FieldKind;
   /** Only for `date` fields. */
   dateRole: DateRole | null;
-  /** 0–1. */
+  /** 0–1. Fields the user added by hand have confidence 1. */
   confidence: number;
+  /** True once the user reviewed and saved the field. */
+  confirmed?: boolean;
 };
 
 export type DocumentAnalysis = {
@@ -65,6 +67,15 @@ export const DATE_ROLE_LABELS: Record<DateRole, string> = {
   start: "תאריך התחלה",
   issue: "תאריך הנפקה",
   other: "תאריך",
+};
+
+export const FIELD_KIND_LABELS: Record<FieldKind, string> = {
+  text: "טקסט",
+  date: "תאריך",
+  amount: "סכום",
+  number: "מספר",
+  party: "אדם או גוף",
+  identifier: "מספר מזהה",
 };
 
 export type ConfidenceLevel = "high" | "medium" | "low";

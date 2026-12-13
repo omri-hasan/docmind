@@ -1,6 +1,14 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, CircleDot, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CircleDot,
+  Loader2,
+  Pencil,
+  RefreshCw,
+  Sparkles,
+} from "lucide-react";
 import { FormMessage } from "@/components/form";
 import {
   CONFIDENCE_LABELS,
@@ -11,7 +19,7 @@ import {
 } from "@/lib/ai/analysis-types";
 import type { DocumentStatus } from "@/lib/documents/client";
 
-function formatValue(field: ExtractedField) {
+export function formatFieldValue(field: Pick<ExtractedField, "kind" | "value">) {
   if (field.kind === "date" && /^\d{4}-\d{2}-\d{2}$/.test(field.value)) {
     const date = new Date(`${field.value}T00:00:00`);
     if (!Number.isNaN(date.getTime())) {
@@ -43,23 +51,37 @@ export function AnalysisPanel({
   running,
   error,
   announcement,
+  categoryLabel,
+  tags,
   onAnalyze,
+  onEdit,
 }: {
   analysis: DocumentAnalysis | null | undefined;
   status: DocumentStatus;
   running: boolean;
   error?: string;
   announcement: string;
+  /** The confirmed category name (ready documents) or Claude's suggestion. */
+  categoryLabel?: string;
+  tags: string[];
   onAnalyze: () => void;
+  /** Opens the review form (to edit, or to fill in by hand). */
+  onEdit: () => void;
 }) {
-  const interrupted = !running && !error && status === "processing";
-  const failedBefore = !running && !error && status === "failed" && !analysis;
+  const confirmed = status === "ready";
+  const showResult = !running && (confirmed || analysis);
+  const noResult = !running && !error && !showResult;
+  const interrupted = noResult && status === "processing";
 
   return (
     <section aria-labelledby="analysis-heading" className="mt-6 rounded-2xl border border-border bg-card p-5">
-      <h2 id="analysis-heading" className="flex items-center gap-2 text-lg font-bold">
-        <Sparkles size={20} aria-hidden="true" className="text-primary" />
-        מה Claude מצא במסמך
+      <h2 id="analysis-heading" tabIndex={-1} className="flex items-center gap-2 text-lg font-bold">
+        {confirmed ? (
+          <CheckCircle2 size={20} aria-hidden="true" className="text-emerald-700" />
+        ) : (
+          <Sparkles size={20} aria-hidden="true" className="text-primary" />
+        )}
+        {confirmed ? "פרטי המסמך" : "מה Claude מצא במסמך"}
       </h2>
 
       {/* Announces start and end of analysis to screen readers. */}
@@ -80,45 +102,63 @@ export function AnalysisPanel({
       {error && (
         <div className="mt-4 space-y-3">
           <FormMessage error={error} />
-          <button type="button" onClick={onAnalyze} className={buttonClass}>
-            <RefreshCw size={18} aria-hidden="true" />
-            ניסיון נוסף
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onAnalyze} className={buttonClass}>
+              <RefreshCw size={18} aria-hidden="true" />
+              ניסיון נוסף
+            </button>
+            <button type="button" onClick={onEdit} className={buttonClass}>
+              <Pencil size={18} aria-hidden="true" />
+              מילוי ידני
+            </button>
+          </div>
         </div>
       )}
 
-      {(interrupted || failedBefore) && (
+      {noResult && (
         <div className="mt-4 space-y-3">
           <p className="text-muted">
-            {interrupted ? "הניתוח נעצר באמצע (אולי הדף נסגר)." : "הניתוח הקודם נכשל."}
+            {interrupted
+              ? "הניתוח נעצר באמצע (אולי הדף נסגר)."
+              : status === "failed"
+                ? "הניתוח הקודם נכשל."
+                : "המסמך עוד לא נותח."}
           </p>
-          <button type="button" onClick={onAnalyze} className={buttonClass}>
-            <RefreshCw size={18} aria-hidden="true" />
-            ניתוח מחדש
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onAnalyze} className={buttonClass}>
+              <RefreshCw size={18} aria-hidden="true" />
+              ניתוח עם Claude
+            </button>
+            <button type="button" onClick={onEdit} className={buttonClass}>
+              <Pencil size={18} aria-hidden="true" />
+              מילוי ידני
+            </button>
+          </div>
         </div>
       )}
 
-      {analysis && !running && (
+      {showResult && (
         <div className="mt-4 space-y-5">
           <p>
-            <span className="text-muted">קטגוריה מוצעת: </span>
+            <span className="text-muted">{confirmed ? "קטגוריה: " : "קטגוריה מוצעת: "}</span>
             <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium">
-              {analysis.category || "ללא"}
+              {categoryLabel || "ללא"}
             </span>
           </p>
 
-          <div>
-            <h3 className="font-semibold">סיכום</h3>
-            <p className="mt-1 leading-relaxed">{analysis.summary}</p>
-          </div>
+          {analysis?.summary && (
+            <div>
+              <h3 className="font-semibold">סיכום</h3>
+              <p className="mt-1 leading-relaxed">{analysis.summary}</p>
+            </div>
+          )}
 
-          {analysis.fields.length > 0 && (
+          {analysis && analysis.fields.length > 0 && (
             <div>
               <h3 className="font-semibold">פרטים עיקריים</h3>
               <dl className="mt-2 grid gap-2 sm:grid-cols-2">
                 {analysis.fields.map((field, i) => {
-                  const low = confidenceLevel(field.confidence) === "low";
+                  const low = !field.confirmed && confidenceLevel(field.confidence) === "low";
                   return (
                     <div
                       key={`${field.label}-${i}`}
@@ -131,11 +171,13 @@ export function AnalysisPanel({
                         )}
                       </dt>
                       <dd className="mt-0.5 font-medium break-words">
-                        <bdi>{formatValue(field)}</bdi>
+                        <bdi>{formatFieldValue(field)}</bdi>
                       </dd>
-                      <dd className="mt-1">
-                        <Confidence value={field.confidence} />
-                      </dd>
+                      {!field.confirmed && (
+                        <dd className="mt-1">
+                          <Confidence value={field.confidence} />
+                        </dd>
+                      )}
                     </div>
                   );
                 })}
@@ -143,11 +185,11 @@ export function AnalysisPanel({
             </div>
           )}
 
-          {analysis.tags.length > 0 && (
+          {tags.length > 0 && (
             <div>
-              <h3 className="font-semibold">תגיות מוצעות</h3>
+              <h3 className="font-semibold">{confirmed ? "תגיות" : "תגיות מוצעות"}</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
-                {analysis.tags.map((tag) => (
+                {tags.map((tag) => (
                   <li key={tag} className="rounded-full border border-slate-500 px-3 py-1 text-sm">
                     {tag}
                   </li>
@@ -156,7 +198,7 @@ export function AnalysisPanel({
             </div>
           )}
 
-          {analysis.fullText && (
+          {analysis?.fullText && (
             <details className="rounded-xl border border-border p-3">
               <summary className="min-h-11 cursor-pointer content-center font-semibold">
                 הטקסט המלא של המסמך
@@ -167,12 +209,20 @@ export function AnalysisPanel({
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             <p className="text-sm text-muted">
-              Claude יכול לטעות. בשלב הבא אפשר יהיה לאשר ולתקן כל פרט.
+              {confirmed ? "אישרת את הפרטים האלה." : "Claude יכול לטעות. כדאי לבדוק לפני האישור."}
             </p>
-            <button type="button" onClick={onAnalyze} className={`${buttonClass} ms-auto text-sm`}>
-              <RefreshCw size={16} aria-hidden="true" />
-              ניתוח מחדש
-            </button>
+            <div className="ms-auto flex flex-wrap gap-2">
+              <button type="button" onClick={onEdit} className={`${buttonClass} text-sm`}>
+                <Pencil size={16} aria-hidden="true" />
+                עריכה
+              </button>
+              {!confirmed && (
+                <button type="button" onClick={onAnalyze} className={`${buttonClass} text-sm`}>
+                  <RefreshCw size={16} aria-hidden="true" />
+                  ניתוח מחדש
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

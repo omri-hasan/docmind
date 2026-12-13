@@ -26,8 +26,12 @@ export type DocumentMeta = {
   fileName: string;
   mimeType: string;
   size: number;
-  /** Set after AI analysis (milestone 3); editable from milestone 4. */
+  /** Claude's suggested category name, until the user confirms one. */
   category?: string;
+  /** The confirmed category (an id in the user's catalog). */
+  categoryId?: string;
+  /** Tag ids in the user's catalog. */
+  tagIds?: string[];
 };
 
 export type DocumentItem = {
@@ -195,6 +199,23 @@ export async function openDocumentFile(key: CryptoKey, item: DocumentItem): Prom
   } catch {
     throw new DocumentError("לא הצלחנו לפענח את הקובץ.");
   }
+}
+
+/** Saves the reviewed metadata and fields and marks the document ready. */
+export async function saveReview(
+  key: CryptoKey,
+  item: DocumentItem,
+  meta: DocumentMeta,
+  analysis: DocumentAnalysis,
+): Promise<DocumentItem> {
+  const update = {
+    status: "ready" as const,
+    meta_enc: await encryptText(key, JSON.stringify(meta), context(item.id, "meta")),
+    analysis_enc: await encryptText(key, JSON.stringify(analysis), context(item.id, "analysis")),
+  };
+  const { error } = await supabase().from("documents").update(update).eq("id", item.id);
+  if (error) throw new DocumentError("השמירה נכשלה. נסה שוב.");
+  return { ...item, status: "ready", meta, analysis };
 }
 
 export async function deleteDocument(item: DocumentItem) {

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { FileText, Image as ImageIcon, Upload } from "lucide-react";
 import { FormMessage } from "@/components/form";
 import { useVault } from "@/components/vault/vault-provider";
+import { useCatalog } from "@/components/catalog/catalog-provider";
 import {
   DocumentError,
   fileKind,
@@ -17,6 +18,7 @@ import {
 
 export function DocumentList() {
   const { key } = useVault();
+  const { categoryName, tagNames } = useCatalog();
   const [documents, setDocuments] = useState<DocumentItem[] | null>(null);
   const [error, setError] = useState<string>();
 
@@ -59,6 +61,8 @@ export function DocumentList() {
         {documents.map((doc) => {
           const Icon = fileKind(doc.meta) === "image" ? ImageIcon : FileText;
           const title = doc.meta?.title ?? "מסמך שלא ניתן לפענח";
+          const category = categoryName(doc.meta?.categoryId) ?? doc.meta?.category;
+          const tags = tagNames(doc.meta?.tagIds);
           return (
             <li key={doc.id}>
               <Link
@@ -73,14 +77,27 @@ export function DocumentList() {
                     {doc.meta && ` · ${formatSize(doc.meta.size)}`}
                   </span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
-                    {doc.meta?.category && (
+                    {category && (
                       <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-900">
-                        {doc.meta.category}
+                        {category}
                       </span>
                     )}
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                      {STATUS_LABELS[doc.status]}
-                    </span>
+                    {doc.status !== "ready" && (
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {STATUS_LABELS[doc.status]}
+                      </span>
+                    )}
+                    {tags.slice(0, 3).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-slate-400 px-2.5 py-0.5 text-xs text-slate-700"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                    {tags.length > 3 && (
+                      <span className="px-1 text-xs text-muted">ועוד {tags.length - 3}</span>
+                    )}
                   </span>
                 </span>
               </Link>

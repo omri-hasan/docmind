@@ -6,8 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Download, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form";
 import { useVault } from "@/components/vault/vault-provider";
+import { useCatalog } from "@/components/catalog/catalog-provider";
 import { analyzeDocument } from "@/lib/documents/analyze";
 import { AnalysisPanel } from "./analysis-panel";
+import { ReviewForm } from "./review-form";
 import {
   deleteDocument,
   DocumentError,
@@ -36,17 +38,37 @@ export function DocumentView({ id }: { id: string }) {
   const [analysisError, setAnalysisError] = useState<string>();
   const [announcement, setAnnouncement] = useState("");
   const autoStarted = useRef(false);
+  const [editing, setEditing] = useState(false);
+  const focusHeadingNext = useRef(false);
+  const setFocusHeading = (value: boolean) => {
+    focusHeadingNext.current = value;
+  };
+  const { catalog, categoryName, tagNames } = useCatalog();
+  const catalogRef = useRef(catalog);
+  useEffect(() => {
+    catalogRef.current = catalog;
+  }, [catalog]);
+
+  // After saving the review, the form disappears: move focus to the result.
+  useEffect(() => {
+    if (!focusHeadingNext.current) return;
+    focusHeadingNext.current = false;
+    document.getElementById("analysis-heading")?.focus();
+  });
 
   const runAnalysis = useCallback(
     async (item: DocumentItem) => {
       setAnalyzing(true);
+      setEditing(false);
       setAnalysisError(undefined);
       setAnnouncement("הניתוח התחיל.");
       setDoc({ ...item, status: "processing" });
       try {
-        const updated = await analyzeDocument(key, item);
+        // The user's own categories are offered to Claude alongside the defaults.
+        const names = catalogRef.current?.categories.map((c) => c.name) ?? [];
+        const updated = await analyzeDocument(key, item, names);
         setDoc(updated);
-        setAnnouncement("הניתוח הסתיים. הסיכום והפרטים מוצגים בדף.");
+        setAnnouncement("הניתוח הסתיים. אפשר לבדוק ולאשר את הפרטים.");
       } catch (err) {
         setDoc({ ...item, status: "failed" });
         setAnalysisError(errorText(err));
@@ -226,16 +248,40 @@ export function DocumentView({ id }: { id: string }) {
         </div>
       )}
 
-      {doc && (
-        <AnalysisPanel
-          analysis={doc.analysis}
-          status={doc.status}
-          running={analyzing}
-          error={analysisError}
-          announcement={announcement}
-          onAnalyze={() => void runAnalysis(doc)}
-        />
-      )}
+      {doc &&
+        (!analyzing && !analysisError && (editing || (doc.status === "needs_review" && doc.analysis)) ? (
+          <ReviewForm
+            doc={doc}
+            editing={editing}
+            onSaved={(updated) => {
+              setDoc(updated);
+              setEditing(false);
+              setAnnouncement("הפרטים נשמרו.");
+              setFocusHeading(true);
+            }}
+            onCancel={() => {
+              setEditing(false);
+              setFocusHeading(true);
+            }}
+          />
+        ) : (
+          <AnalysisPanel
+            analysis={doc.analysis}
+            status={doc.status}
+            running={analyzing}
+            error={analysisError}
+            announcement={announcement}
+            categoryLabel={
+              categoryName(doc.meta?.categoryId) ?? doc.meta?.category ?? doc.analysis?.category
+            }
+            tags={doc.meta?.tagIds ? tagNames(doc.meta.tagIds) : (doc.analysis?.tags ?? [])}
+            onAnalyze={() => void runAnalysis(doc)}
+            onEdit={() => {
+              setAnalysisError(undefined);
+              setEditing(true);
+            }}
+          />
+        ))}
 
       {doc && !fileUrl && !error && (
         <p role="status" className="mt-6 text-muted">
