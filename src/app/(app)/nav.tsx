@@ -2,41 +2,71 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { FolderOpen, MessageCircle, Settings, Upload, type LucideIcon } from "lucide-react";
 
-const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/library", label: "המסמכים שלי", icon: FolderOpen },
-  { href: "/upload", label: "העלאה", icon: Upload },
-  { href: "/ask", label: "שאל את DocMind", icon: MessageCircle },
-  { href: "/settings", label: "הגדרות", icon: Settings },
+type Item = { href: string; label: string; shortLabel: string; icon: LucideIcon };
+
+const ITEMS: Item[] = [
+  { href: "/library", label: "המסמכים שלי", shortLabel: "המסמכים שלי", icon: FolderOpen },
+  { href: "/upload", label: "העלאה", shortLabel: "העלאה", icon: Upload },
+  { href: "/ask", label: "שאל את DocMind", shortLabel: "שאל", icon: MessageCircle },
+  { href: "/settings", label: "הגדרות", shortLabel: "הגדרות", icon: Settings },
 ];
 
-function useIsActive() {
+type Variant = "side" | "bottom";
+
+function isActive(pathname: string, href: string) {
+  return (
+    pathname === href ||
+    pathname.startsWith(`${href}/`) ||
+    // A single document belongs to the library section.
+    (href === "/library" && pathname.startsWith("/documents/"))
+  );
+}
+
+function NavLink({ item, variant, active }: { item: Item; variant: Variant; active: boolean }) {
+  const { href, label, shortLabel, icon: Icon } = item;
+  const className =
+    variant === "side"
+      ? `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+          active ? "bg-primary/10 text-primary" : "text-muted hover:bg-background hover:text-foreground"
+        }`
+      : `flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium ${
+          active ? "text-primary" : "text-muted"
+        }`;
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
+      <Icon size={variant === "side" ? 18 : 22} aria-hidden="true" />
+      {variant === "side" ? label : shortLabel}
+    </Link>
+  );
+}
+
+// Reading the URL (usePathname) needs its own Suspense boundary; the fallback
+// is the same link without the "current page" highlight, so the nav itself
+// always renders immediately.
+function ActiveNavLink({ item, variant }: { item: Item; variant: Variant }) {
   const pathname = usePathname();
-  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  return <NavLink item={item} variant={variant} active={isActive(pathname, item.href)} />;
+}
+
+function NavItems({ variant }: { variant: Variant }) {
+  return ITEMS.map((item) => (
+    <Suspense key={item.href} fallback={<NavLink item={item} variant={variant} active={false} />}>
+      <ActiveNavLink item={item} variant={variant} />
+    </Suspense>
+  ));
 }
 
 // Desktop: a column on the right side (start side in RTL).
 export function SideNav() {
-  const isActive = useIsActive();
   return (
     <nav
       aria-label="ניווט ראשי"
       className="hidden w-56 shrink-0 flex-col gap-1 border-e border-border bg-card p-3 md:flex"
     >
-      {ITEMS.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={isActive(href) ? "page" : undefined}
-          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-            isActive(href) ? "bg-primary/10 text-primary" : "text-muted hover:bg-background hover:text-foreground"
-          }`}
-        >
-          <Icon size={18} aria-hidden="true" />
-          {label}
-        </Link>
-      ))}
+      <NavItems variant="side" />
       <Link
         href="/accessibility"
         className="mt-auto px-3 py-2 text-sm text-muted underline underline-offset-2 hover:text-foreground"
@@ -49,25 +79,12 @@ export function SideNav() {
 
 // Mobile: a tab bar fixed to the bottom of the screen.
 export function BottomNav() {
-  const isActive = useIsActive();
   return (
     <nav
       aria-label="ניווט ראשי"
       className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {ITEMS.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={isActive(href) ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium ${
-            isActive(href) ? "text-primary" : "text-muted"
-          }`}
-        >
-          <Icon size={22} aria-hidden="true" />
-          {label === "שאל את DocMind" ? "שאל" : label}
-        </Link>
-      ))}
+      <NavItems variant="bottom" />
     </nav>
   );
 }
