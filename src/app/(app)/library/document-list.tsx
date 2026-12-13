@@ -72,8 +72,15 @@ export function DocumentList() {
                     {formatDate(doc.createdAt)}
                     {doc.meta && ` · ${formatSize(doc.meta.size)}`}
                   </span>
-                  <span className="mt-2 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                    {STATUS_LABELS[doc.status]}
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    {doc.meta?.category && (
+                      <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-900">
+                        {doc.meta.category}
+                      </span>
+                    )}
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                      {STATUS_LABELS[doc.status]}
+                    </span>
                   </span>
                 </span>
               </Link>

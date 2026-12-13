@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { decryptBytes, decryptText, encryptBytes, encryptText } from "@/lib/vault/crypto";
+import type { DocumentAnalysis } from "@/lib/ai/analysis-types";
 
 // Browser-side document storage. Every file and every piece of metadata is
 // encrypted with the vault key before it leaves the device; the server only
@@ -25,6 +26,8 @@ export type DocumentMeta = {
   fileName: string;
   mimeType: string;
   size: number;
+  /** Set after AI analysis (milestone 3); editable from milestone 4. */
+  category?: string;
 };
 
 export type DocumentItem = {
@@ -34,6 +37,8 @@ export type DocumentItem = {
   createdAt: string;
   /** Null when the metadata could not be decrypted. */
   meta: DocumentMeta | null;
+  /** Only loaded by getDocument. Null when there is none or it could not be decrypted. */
+  analysis?: DocumentAnalysis | null;
 };
 
 type DocumentRow = {
@@ -42,6 +47,7 @@ type DocumentRow = {
   file_path: string;
   meta_enc: string;
   created_at: string;
+  analysis_enc?: string | null;
 };
 
 const COLUMNS = "id,status,file_path,meta_enc,created_at";
@@ -55,7 +61,12 @@ function supabase() {
   return client;
 }
 
-const context = (id: string, field: "file" | "meta") => `document:${id}:${field}`;
+export const context = (id: string, field: "file" | "meta" | "analysis") =>
+  `document:${id}:${field}`;
+
+export function supabaseClient() {
+  return supabase();
+}
 
 function titleFromFileName(name: string) {
   const base = name.replace(/\.[^.]+$/, "").trim();
@@ -151,11 +162,23 @@ export async function listDocuments(key: CryptoKey): Promise<DocumentItem[]> {
 export async function getDocument(key: CryptoKey, id: string): Promise<DocumentItem | null> {
   const { data, error } = await supabase()
     .from("documents")
-    .select(COLUMNS)
+    .select(`${COLUMNS},analysis_enc`)
     .eq("id", id)
     .maybeSingle<DocumentRow>();
   if (error) throw new DocumentError("לא הצלחנו לטעון את המסמך. נסה שוב.");
-  return data ? toItem(key, data) : null;
+  if (!data) return null;
+  const item = await toItem(key, data);
+  item.analysis = null;
+  if (data.analysis_enc) {
+    try {
+      item.analysis = JSON.parse(
+        await decryptText(key, data.analysis_enc, context(id, "analysis")),
+      );
+    } catch {
+      item.analysis = null;
+    }
+  }
+  return item;
 }
 
 /** Downloads the encrypted file and decrypts it in the browser. */

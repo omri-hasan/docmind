@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Download, Trash2 } from "lucide-react";
 import { FormMessage } from "@/components/form";
 import { useVault } from "@/components/vault/vault-provider";
+import { analyzeDocument } from "@/lib/documents/analyze";
+import { AnalysisPanel } from "./analysis-panel";
 import {
   deleteDocument,
   DocumentError,
@@ -30,6 +32,39 @@ export function DocumentView({ id }: { id: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string>();
+  const [announcement, setAnnouncement] = useState("");
+  const autoStarted = useRef(false);
+
+  const runAnalysis = useCallback(
+    async (item: DocumentItem) => {
+      setAnalyzing(true);
+      setAnalysisError(undefined);
+      setAnnouncement("הניתוח התחיל.");
+      setDoc({ ...item, status: "processing" });
+      try {
+        const updated = await analyzeDocument(key, item);
+        setDoc(updated);
+        setAnnouncement("הניתוח הסתיים. הסיכום והפרטים מוצגים בדף.");
+      } catch (err) {
+        setDoc({ ...item, status: "failed" });
+        setAnalysisError(errorText(err));
+        setAnnouncement("הניתוח נכשל.");
+      } finally {
+        setAnalyzing(false);
+      }
+    },
+    [key],
+  );
+
+  // A freshly uploaded document is analyzed automatically, once.
+  useEffect(() => {
+    if (doc && doc.status === "uploaded" && !autoStarted.current) {
+      autoStarted.current = true;
+      void runAnalysis(doc);
+    }
+  }, [doc, runAnalysis]);
 
   // Load the record, then download and decrypt the file in the browser.
   useEffect(() => {
@@ -189,6 +224,17 @@ export function DocumentView({ id }: { id: string }) {
             </div>
           )}
         </div>
+      )}
+
+      {doc && (
+        <AnalysisPanel
+          analysis={doc.analysis}
+          status={doc.status}
+          running={analyzing}
+          error={analysisError}
+          announcement={announcement}
+          onAnalyze={() => void runAnalysis(doc)}
+        />
       )}
 
       {doc && !fileUrl && !error && (
