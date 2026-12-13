@@ -1,37 +1,45 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LockButton, VaultGate } from "@/components/vault/vault-gate";
+import { VaultProvider } from "@/components/vault/vault-provider";
 import { getCurrentUser } from "@/lib/auth";
 import { BottomNav, SideNav } from "./nav";
 
 // Shell for every signed-in page. The proxy already redirects signed-out
 // visitors to /login; getCurrentUser() below checks again on the server.
+// Page content is shown only once the user's vault is unlocked.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-card px-4">
-        <Link href="/library" className="text-lg font-bold">
-          DocMind
-        </Link>
-        <Suspense
-          fallback={
-            <span className="h-4 w-24 animate-pulse rounded bg-border">
-              <span className="sr-only">טוען…</span>
-            </span>
-          }
-        >
-          <UserName />
-        </Suspense>
-      </header>
+    <VaultProvider>
+      <div className="flex min-h-full flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-card px-4">
+          <Link href="/library" className="text-lg font-bold">
+            DocMind
+          </Link>
+          <div className="flex min-w-0 items-center gap-2">
+            <LockButton />
+            <Suspense
+              fallback={
+                <span className="h-4 w-24 animate-pulse rounded bg-border">
+                  <span className="sr-only">טוען…</span>
+                </span>
+              }
+            >
+              <UserName />
+            </Suspense>
+          </div>
+        </header>
 
-      <div className="flex flex-1">
-        <SideNav />
-        <main id="main" className="flex-1 p-4 pb-24 md:p-8">
-          {children}
-        </main>
+        <div className="flex flex-1">
+          <SideNav />
+          <main id="main" className="min-w-0 flex-1 p-4 pb-24 md:p-8">
+            <VaultGate>{children}</VaultGate>
+          </main>
+        </div>
+
+        <BottomNav />
       </div>
-
-      <BottomNav />
-    </div>
+    </VaultProvider>
   );
 }
 
@@ -40,7 +48,7 @@ async function UserName() {
   return (
     <Link
       href="/settings"
-      className="max-w-[50%] truncate text-sm text-muted hover:text-foreground"
+      className="truncate text-sm text-muted hover:text-foreground"
       aria-label={`החשבון של ${user.displayName}, מעבר להגדרות`}
     >
       {user.displayName}

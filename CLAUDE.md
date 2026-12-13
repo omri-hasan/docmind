@@ -15,6 +15,16 @@ are stored (the "vault"). Never store or log document content in plaintext on th
 Every table has `user_id` and Row Level Security. Every Server Action and Route Handler
 verifies the user itself; the proxy redirect is not an authorization check.
 
+How to encrypt (milestone 1.5 onward):
+- Signed-in pages render inside `<VaultGate>` (in `src/app/(app)/layout.tsx`), so client
+  components there can call `useVault()` to get `{ key, userId }`.
+- Encrypt with `encryptText` / `encryptBytes` from `src/lib/vault/crypto.ts` and pass a
+  `context` that names the record and field, e.g. `document:<id>:summary`, so ciphertexts
+  cannot be swapped between rows. Decrypt with the same context.
+- The vault key never leaves the browser and is never sent to the server. Data that must
+  reach the AI is decrypted in the browser and sent for that one request only.
+- `npm test` runs the crypto tests; keep them passing when touching the vault.
+
 ## Accessibility: Israeli Standard 5568 (WCAG 2.0 AA), required
 
 Every screen and component must meet these before a milestone is done:
