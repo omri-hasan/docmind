@@ -258,6 +258,33 @@ export async function resetPassphraseWithRecoveryKey(
   return { key, update };
 }
 
+/**
+ * Changes the passphrase when the current one is known. The data key and the
+ * recovery key stay the same. Throws WrongSecretError if the current one is wrong.
+ */
+export async function changePassphrase(
+  userId: string,
+  record: VaultRecord,
+  currentPassphrase: string,
+  newPassphrase: string,
+) {
+  const oldKek = await passphraseKek(currentPassphrase, fromBase64(record.kdf_salt), record.kdf_iterations);
+  // Extractable only for this moment, so it can be locked with the new passphrase.
+  const vaultKey = await unwrap(record.wrapped_key, record.wrapped_key_iv, oldKek, userId, true);
+
+  const kdfSalt = randomBytes(SALT_BYTES);
+  const pwKek = await passphraseKek(newPassphrase, kdfSalt, PBKDF2_ITERATIONS);
+  const pwCopy = await wrap(vaultKey, pwKek, userId);
+  const update = {
+    kdf_iterations: PBKDF2_ITERATIONS,
+    kdf_salt: toBase64(kdfSalt),
+    wrapped_key: pwCopy.wrapped,
+    wrapped_key_iv: pwCopy.iv,
+  } satisfies Partial<VaultRecord>;
+  const key = await unwrap(pwCopy.wrapped, pwCopy.iv, pwKek, userId, false);
+  return { key, update };
+}
+
 // ── encrypting user data ────────────────────────────────────────────────────
 // Format: [version byte][12-byte IV][AES-GCM ciphertext + tag].
 // `context` (for example "document:<id>:summary") is bound to the ciphertext,

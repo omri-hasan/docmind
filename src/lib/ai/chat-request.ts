@@ -1,6 +1,5 @@
 import "server-only";
-import { createClient } from "@/lib/supabase/server";
-import { isAiConfigured } from "@/lib/ai/errors";
+import { guardAiRequest } from "@/lib/ai/guard";
 import { CHAT_LIMITS, type ChatTurn } from "@/lib/ai/chat-types";
 
 // Validation shared by the chat routes. Every value from the browser is
@@ -40,12 +39,5 @@ export function parseHistory(value: unknown): ChatTurn[] | null {
   return history;
 }
 
-/** Verifies the signed-in user and that AI is configured. Returns an error response, or null. */
-export async function checkChatRequest(): Promise<Response | null> {
-  // The proxy is not an authorization check: verify the user here.
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims?.sub) return fail(401, "צריך להתחבר מחדש.");
-  if (!isAiConfigured()) return fail(503, "שירות ה-AI עוד לא הוגדר בשרת (חסר ANTHROPIC_API_KEY).");
-  return null;
-}
+/** Verifies the user, AI configuration and usage limit. Returns an error response, or null. */
+export const checkChatRequest = () => guardAiRequest("chat");

@@ -19,10 +19,10 @@ import {
 } from "@/lib/vault/store";
 import { AUTO_LOCK_MINUTES, useVaultContext } from "./vault-provider";
 
-const MIN_PASSPHRASE = 10;
+export const MIN_PASSPHRASE = 10;
 const GENERIC_ERROR = "משהו השתבש. נסה שוב.";
 
-function checkPassphrase(passphrase: string, confirm: string) {
+export function checkPassphrase(passphrase: string, confirm: string) {
   if (passphrase.length < MIN_PASSPHRASE) {
     return `סיסמת הכספת צריכה להכיל לפחות ${MIN_PASSPHRASE} תווים.`;
   }

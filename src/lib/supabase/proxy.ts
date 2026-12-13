@@ -9,7 +9,8 @@ function isPublicPath(path: string) {
     path.startsWith("/login") ||
     path.startsWith("/auth") ||
     path.startsWith("/forgot-password") ||
-    path.startsWith("/accessibility")
+    path.startsWith("/accessibility") ||
+    path.startsWith("/privacy")
   );
 }
 
@@ -47,6 +48,9 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
+  // API routes check the user themselves and answer 401 as JSON; a redirect
+  // to the login page would only confuse a fetch() in the browser.
+  if (!signedIn && path.startsWith("/api/")) return response;
   if (!signedIn && !isPublicPath(path)) return redirectTo("/login");
   if (signedIn && SIGNED_OUT_ONLY.includes(path)) return redirectTo(HOME);
 

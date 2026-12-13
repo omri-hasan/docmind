@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut, Tags } from "lucide-react";
+import { LogOut, ShieldCheck, Tags } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "../../login/actions";
+import { ChangePassphrase } from "./change-passphrase";
+import { DeleteAccount } from "./delete-account";
 
 export const metadata: Metadata = { title: "הגדרות · DocMind" };
 
@@ -36,6 +38,19 @@ export default function SettingsPage() {
         <Tags size={20} aria-hidden="true" className="shrink-0 text-muted" />
       </Link>
 
+      <ChangePassphrase />
+
+      <Link
+        href="/privacy"
+        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-slate-50"
+      >
+        <span>
+          <span className="block font-semibold">פרטיות ואבטחה</span>
+          <span className="mt-1 block text-sm text-muted">מה נשמר, מה מוצפן ומי יכול לראות</span>
+        </span>
+        <ShieldCheck size={20} aria-hidden="true" className="shrink-0 text-muted" />
+      </Link>
+
       <form action={signOut}>
         <button
           type="submit"
@@ -45,6 +60,8 @@ export default function SettingsPage() {
           התנתקות
         </button>
       </form>
+
+      <DeleteAccount />
 
       <p className="text-sm md:hidden">
         <Link href="/accessibility" className="text-muted underline underline-offset-2">

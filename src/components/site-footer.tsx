@@ -6,6 +6,9 @@ export function SiteFooter() {
       <Link href="/accessibility" className="underline underline-offset-2 hover:text-foreground">
         הצהרת נגישות
       </Link>
+      <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+        פרטיות ואבטחה
+      </Link>
     </footer>
   );
 }

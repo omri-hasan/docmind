@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
-import { AnalyzeError, analyzeDocument, isAiConfigured } from "@/lib/ai/analyze-document";
+import { AnalyzeError, analyzeDocument } from "@/lib/ai/analyze-document";
+import { guardAiRequest } from "@/lib/ai/guard";
 import { DEFAULT_CATEGORIES, MAX_ANALYZE_BYTES } from "@/lib/ai/analysis-types";
 
 // POST /api/analyze  (multipart: file, categories?)
@@ -15,14 +15,9 @@ type MediaType = (typeof MEDIA_TYPES)[number];
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
-  // The proxy is not an authorization check: verify the user here.
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getClaims();
-  if (!auth?.claims?.sub) return fail(401, "צריך להתחבר מחדש.");
-
-  if (!isAiConfigured()) {
-    return fail(503, "ניתוח AI עוד לא הוגדר בשרת (חסר ANTHROPIC_API_KEY).");
-  }
+  // The user, AI configuration and the usage limit (the proxy is not an authorization check).
+  const denied = await guardAiRequest("analyze");
+  if (denied) return denied;
 
   let form: FormData;
   try {

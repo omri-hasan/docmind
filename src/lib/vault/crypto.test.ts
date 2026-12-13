@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  changePassphrase,
   createVault,
   decryptBytes,
   decryptText,
@@ -77,5 +78,20 @@ test("recovery key resets the passphrase and keeps the same data key", async () 
   assert.deepEqual(await decryptBytes(viaNewPass, encryptedFile, "doc:1:file"), file);
 
   // The recovery key still works after the reset.
+  await resetPassphraseWithRecoveryKey(USER, updated, recoveryKey, "third pass 789");
+});
+
+test("changing the passphrase needs the current one and keeps data and recovery key", async () => {
+  const { record, key, recoveryKey } = await createVault(USER, PASS);
+  const encrypted = await encryptText(key, "פוליסה 123", "doc:1:meta");
+
+  await assert.rejects(changePassphrase(USER, record, "wrong", "new pass 456"), WrongSecretError);
+
+  const { key: changed, update } = await changePassphrase(USER, record, PASS, "new pass 456");
+  assert.equal(changed.extractable, false);
+  const updated = { ...record, ...update };
+  await assert.rejects(unlockWithPassphrase(USER, updated, PASS), WrongSecretError);
+  const reopened = await unlockWithPassphrase(USER, updated, "new pass 456");
+  assert.equal(await decryptText(reopened, encrypted, "doc:1:meta"), "פוליסה 123");
   await resetPassphraseWithRecoveryKey(USER, updated, recoveryKey, "third pass 789");
 });

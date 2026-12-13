@@ -24,6 +24,9 @@ How to encrypt (milestone 1.5 onward):
 - The vault key never leaves the browser and is never sent to the server. Data that must
   reach the AI is decrypted in the browser and sent for that one request only.
 - `npm test` runs the crypto tests; keep them passing when touching the vault.
+- Every AI route starts with `guardAiRequest(kind)` from `src/lib/ai/guard.ts` (user check,
+  AI configured, per-user usage limit). Logs carry error types and codes only, never content.
+- `supabase/checks/rls_check.sql` lists RLS/grant problems; run it after adding a table.
 
 ## Accessibility: Israeli Standard 5568 (WCAG 2.0 AA), required
 
