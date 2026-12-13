@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LogOut } from "lucide-react";
+import { getCurrentUser } from "@/lib/auth";
+import { signOut } from "../../login/actions";
+
+export const metadata: Metadata = { title: "הגדרות · DocMind" };
+
+export default function SettingsPage() {
+  return (
+    <section className="mx-auto max-w-2xl space-y-6">
+      <h1 className="text-2xl font-bold">הגדרות</h1>
+
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <h2 className="font-semibold">החשבון שלי</h2>
+        <Suspense fallback={<div className="mt-4 h-12 animate-pulse rounded bg-border" />}>
+          <AccountDetails />
+        </Suspense>
+      </div>
+
+      <form action={signOut}>
+        <button
+          type="submit"
+          className="flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 font-medium text-red-700 transition hover:bg-red-50"
+        >
+          <LogOut size={18} aria-hidden="true" />
+          התנתקות
+        </button>
+      </form>
+    </section>
+  );
+}
+
+async function AccountDetails() {
+  const user = await getCurrentUser();
+  return (
+    <dl className="mt-4 space-y-3 text-sm">
+      <div className="flex justify-between gap-4">
+        <dt className="text-muted">שם</dt>
+        <dd className="font-medium">{user.displayName}</dd>
+      </div>
+      <div className="flex justify-between gap-4">
+        <dt className="text-muted">אימייל</dt>
+        <dd className="font-medium" dir="ltr">
+          {user.email}
+        </dd>
+      </div>
+    </dl>
+  );
+}

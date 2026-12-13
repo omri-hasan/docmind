@@ -1,66 +1,62 @@
-import { Suspense } from "react";
-import { isSupabaseConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
+import Link from "next/link";
+import { LockKeyhole, MessageCircle, ScanText, type LucideIcon } from "lucide-react";
 
-type Status = { ok: boolean; label: string };
-
-async function checkSupabase(): Promise<Status> {
-  if (!isSupabaseConfigured) {
-    return { ok: false, label: "לא מוגדר: חסרים משתני סביבה" };
-  }
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY },
-      cache: "no-store",
-    });
-    return res.ok
-      ? { ok: true, label: "מחובר" }
-      : { ok: false, label: `שגיאה (${res.status})` };
-  } catch {
-    return { ok: false, label: "לא ניתן להתחבר לשרת" };
-  }
-}
-
-// Checked at request time (uncached fetch); streamed in behind a placeholder.
-async function SupabaseStatus() {
-  return <StatusRow name="Supabase" status={await checkSupabase()} />;
-}
-
+// Public landing page. Signed-in users are sent to /library by the proxy.
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-sm">
-        <h1 className="text-3xl font-bold">DocMind</h1>
-        <p className="mt-2 text-muted">
-          המסמכים האישיים שלך, מסודרים, מוצפנים ונגישים בשאלה אחת.
-        </p>
+    <main className="flex flex-1 flex-col">
+      <header className="flex h-14 items-center justify-between px-4 sm:px-8">
+        <span className="text-lg font-bold">DocMind</span>
+        <Link href="/login" className="text-sm font-medium text-primary">
+          התחברות
+        </Link>
+      </header>
 
-        <section className="mt-8 border-t border-border pt-6">
-          <h2 className="text-sm font-semibold text-muted">מצב המערכת</h2>
-          <ul className="mt-3 space-y-2">
-            <StatusRow name="אפליקציה" status={{ ok: true, label: "פועלת" }} />
-            <Suspense
-              fallback={<StatusRow name="Supabase" status={{ ok: false, label: "בודק…" }} />}
-            >
-              <SupabaseStatus />
-            </Suspense>
-          </ul>
-        </section>
-      </div>
+      <section className="mx-auto flex max-w-2xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+        <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
+          כל המסמכים שלך,
+          <br />
+          <span className="text-primary">מסודרים ומובנים</span>
+        </h1>
+        <p className="mt-5 text-lg text-muted">
+          מעלים חוזה, פוליסה, קבלה או תלוש. DocMind קורא, מסווג, מחלץ את הפרטים החשובים ומזכיר לך
+          לפני שמשהו פג תוקף.
+        </p>
+        <Link
+          href="/login"
+          className="mt-8 rounded-xl bg-primary px-8 py-3.5 text-lg font-semibold text-primary-foreground shadow-sm transition hover:opacity-90"
+        >
+          מתחילים בחינם
+        </Link>
+
+        <ul className="mt-14 grid w-full gap-4 text-start sm:grid-cols-3">
+          <Feature
+            icon={ScanText}
+            title="קורא ומסווג"
+            text="סיכום, קטגוריה ושדות כמו תאריכים, סכומים ומספרי פוליסה."
+          />
+          <Feature
+            icon={MessageCircle}
+            title="עונה על שאלות"
+            text='"מתי נגמר החוזה?" עם הפניה למסמך שממנו הגיעה התשובה.'
+          />
+          <Feature
+            icon={LockKeyhole}
+            title="מוצפן אצלך"
+            text="המסמכים מוצפנים במכשיר שלך. אף אחד אחר לא יכול לקרוא אותם."
+          />
+        </ul>
+      </section>
     </main>
   );
 }
 
-function StatusRow({ name, status }: { name: string; status: Status }) {
+function Feature({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
-    <li className="flex items-center justify-between">
-      <span>{name}</span>
-      <span
-        className={`rounded-full px-3 py-1 text-sm ${
-          status.ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
-        }`}
-      >
-        {status.label}
-      </span>
+    <li className="rounded-2xl border border-border bg-card p-5">
+      <Icon size={24} className="text-primary" aria-hidden="true" />
+      <h2 className="mt-3 font-semibold">{title}</h2>
+      <p className="mt-1 text-sm text-muted">{text}</p>
     </li>
   );
 }

@@ -1,0 +1,81 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { createClient } from "@/lib/supabase/server";
+
+export type AuthState = { error?: string; message?: string } | undefined;
+
+const MIN_PASSWORD = 8;
+
+// The site's own origin, used to build the links Supabase sends users back to.
+async function siteOrigin() {
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  return `${proto}://${host}`;
+}
+
+function field(formData: FormData, name: string) {
+  return String(formData.get(name) ?? "").trim();
+}
+
+export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = field(formData, "email");
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) return { error: "יש למלא אימייל וסיסמה." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: authErrorMessage(error.code) };
+
+  redirect("/library");
+}
+
+export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const fullName = field(formData, "fullName");
+  const email = field(formData, "email");
+  const password = String(formData.get("password") ?? "");
+  if (!email || !password) return { error: "יש למלא אימייל וסיסמה." };
+  if (password.length < MIN_PASSWORD) {
+    return { error: `הסיסמה צריכה להכיל לפחות ${MIN_PASSWORD} תווים.` };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName || undefined },
+      emailRedirectTo: `${await siteOrigin()}/auth/callback`,
+    },
+  });
+  if (error) return { error: authErrorMessage(error.code) };
+
+  // Email confirmation turned off in Supabase: the user is signed in already.
+  if (data.session) redirect("/library");
+
+  // Supabase does not reveal whether the address is already registered.
+  return {
+    message: "שלחנו קישור אישור לכתובת האימייל שלך. לחץ עליו כדי להשלים את ההרשמה.",
+  };
+}
+
+export async function signInWithGoogle(): Promise<void> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteOrigin()}/auth/callback` },
+  });
+  if (error || !data.url) redirect("/auth/error");
+  redirect(data.url);
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
