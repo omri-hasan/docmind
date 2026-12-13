@@ -74,6 +74,54 @@ export async function signInWithGoogle(): Promise<void> {
   redirect(data.url);
 }
 
+// Step 1 of "forgot password": email a reset link. The link goes through
+// /auth/callback, which signs the user in and sends them to /reset-password.
+export async function requestPasswordReset(
+  _prev: AuthState,
+  formData: FormData,
+): Promise<AuthState> {
+  const email = field(formData, "email");
+  if (!email) return { error: "יש למלא כתובת אימייל." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
+  });
+  // Rate limits are worth reporting; anything else gets the same answer, so
+  // the form never reveals whether an address has an account.
+  if (error?.code?.startsWith("over_")) return { error: authErrorMessage(error.code) };
+
+  return {
+    message:
+      "אם קיים חשבון עם הכתובת הזו, שלחנו אליה קישור לאיפוס הסיסמה. הקישור תקף לשעה.",
+  };
+}
+
+// Step 2 of "forgot password": the user arrived from the email link and is
+// signed in, so they can set a new password.
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < MIN_PASSWORD) {
+    return { error: `הסיסמה צריכה להכיל לפחות ${MIN_PASSWORD} תווים.` };
+  }
+  if (password !== confirm) return { error: "הסיסמאות לא תואמות." };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) redirect("/login");
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") {
+      return { error: "הסיסמה החדשה זהה לסיסמה הקודמת. בחר סיסמה אחרת." };
+    }
+    return { error: authErrorMessage(error.code) };
+  }
+
+  redirect("/library");
+}
+
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();

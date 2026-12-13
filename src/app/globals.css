@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
+/*
+ * Colors are chosen for Israeli Standard 5568 / WCAG 2.x AA contrast:
+ * text ≥ 4.5:1 and borders of controls ≥ 3:1 against their background.
+ */
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
-  --muted: #64748b;
+  --muted: #475569; /* slate-600: 7:1 on white, 6.7:1 on slate-100 */
   --card: #ffffff;
-  --border: #e2e8f0;
-  --primary: #4f46e5;
+  --border: #e2e8f0; /* decorative dividers only, never a control's outline */
+  --primary: #4338ca; /* indigo-700: 7.9:1 on white */
   --primary-foreground: #ffffff;
 }
 
@@ -25,4 +29,23 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* A clearly visible keyboard focus indicator on every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Respect the "reduce motion" setting of the operating system. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

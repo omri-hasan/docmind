@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "שגיאה בהתחברות · DocMi
 
 export default function AuthErrorPage() {
   return (
-    <main className="flex flex-1 items-center justify-center p-4">
+    <main id="main" className="flex flex-1 items-center justify-center p-4">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         <h1 className="text-xl font-bold">לא הצלחנו להשלים את ההתחברות</h1>
         <p className="mt-3 text-muted">

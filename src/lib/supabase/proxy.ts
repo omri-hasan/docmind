@@ -4,7 +4,13 @@ import { isSupabaseConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./
 
 // Pages anyone can open without signing in.
 function isPublicPath(path: string) {
-  return path === "/" || path.startsWith("/login") || path.startsWith("/auth");
+  return (
+    path === "/" ||
+    path.startsWith("/login") ||
+    path.startsWith("/auth") ||
+    path.startsWith("/forgot-password") ||
+    path.startsWith("/accessibility")
+  );
 }
 
 // Where a signed-in user lands, and pages they should skip once signed in.

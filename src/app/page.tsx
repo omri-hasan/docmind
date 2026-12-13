@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { LockKeyhole, MessageCircle, ScanText, type LucideIcon } from "lucide-react";
+import { SiteFooter } from "@/components/site-footer";
 
 // Public landing page. Signed-in users are sent to /library by the proxy.
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col">
+    <>
       <header className="flex h-14 items-center justify-between px-4 sm:px-8">
         <span className="text-lg font-bold">DocMind</span>
         <Link href="/login" className="text-sm font-medium text-primary">
@@ -12,7 +13,10 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto flex max-w-2xl flex-1 flex-col items-center justify-center px-4 py-12 text-center">
+      <main
+        id="main"
+        className="mx-auto flex max-w-2xl flex-1 flex-col items-center justify-center px-4 py-12 text-center"
+      >
         <h1 className="text-3xl font-bold leading-tight sm:text-5xl">
           כל המסמכים שלך,
           <br />
@@ -46,8 +50,9 @@ export default function Home() {
             text="המסמכים מוצפנים במכשיר שלך. אף אחד אחר לא יכול לקרוא אותם."
           />
         </ul>
-      </section>
-    </main>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 

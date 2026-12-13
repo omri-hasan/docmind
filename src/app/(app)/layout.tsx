@@ -12,14 +12,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Link href="/library" className="text-lg font-bold">
           DocMind
         </Link>
-        <Suspense fallback={<span className="h-4 w-24 animate-pulse rounded bg-border" />}>
+        <Suspense
+          fallback={
+            <span className="h-4 w-24 animate-pulse rounded bg-border">
+              <span className="sr-only">טוען…</span>
+            </span>
+          }
+        >
           <UserName />
         </Suspense>
       </header>
 
       <div className="flex flex-1">
         <SideNav />
-        <main className="flex-1 p-4 pb-24 md:p-8">{children}</main>
+        <main id="main" className="flex-1 p-4 pb-24 md:p-8">
+          {children}
+        </main>
       </div>
 
       <BottomNav />
@@ -30,7 +38,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 async function UserName() {
   const user = await getCurrentUser();
   return (
-    <Link href="/settings" className="max-w-[50%] truncate text-sm text-muted hover:text-foreground">
+    <Link
+      href="/settings"
+      className="max-w-[50%] truncate text-sm text-muted hover:text-foreground"
+      aria-label={`החשבון של ${user.displayName}, מעבר להגדרות`}
+    >
       {user.displayName}
     </Link>
   );

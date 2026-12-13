@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
@@ -13,7 +14,13 @@ export default function SettingsPage() {
 
       <div className="rounded-2xl border border-border bg-card p-6">
         <h2 className="font-semibold">החשבון שלי</h2>
-        <Suspense fallback={<div className="mt-4 h-12 animate-pulse rounded bg-border" />}>
+        <Suspense
+          fallback={
+            <div className="mt-4 h-12 animate-pulse rounded bg-border">
+              <span className="sr-only">טוען…</span>
+            </div>
+          }
+        >
           <AccountDetails />
         </Suspense>
       </div>
@@ -27,6 +34,12 @@ export default function SettingsPage() {
           התנתקות
         </button>
       </form>
+
+      <p className="text-sm md:hidden">
+        <Link href="/accessibility" className="text-muted underline underline-offset-2">
+          הצהרת נגישות
+        </Link>
+      </p>
     </section>
   );
 }
