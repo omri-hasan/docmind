@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Logo } from "@/components/logo";
 import { CatalogProvider } from "@/components/catalog/catalog-provider";
 import { LockButton, VaultGate } from "@/components/vault/vault-gate";
 import { VaultProvider } from "@/components/vault/vault-provider";
@@ -15,8 +16,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <VaultProvider>
       <div className="flex min-h-full flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-card px-4">
-          <Link href="/library" className="text-lg font-bold">
-            DocMind
+          <Link href="/library" className="shrink-0">
+            <Logo />
           </Link>
           <div className="flex min-w-0 items-center gap-2">
             <ReminderBell />

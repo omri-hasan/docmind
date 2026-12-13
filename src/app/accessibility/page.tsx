@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { ACCESSIBILITY_CONTACT, ACCESSIBILITY_STATEMENT_UPDATED } from "@/lib/site";
 
@@ -9,8 +10,8 @@ export default function AccessibilityPage() {
   return (
     <>
       <header className="flex h-14 items-center px-4 sm:px-8">
-        <Link href="/" className="text-lg font-bold">
-          DocMind
+        <Link href="/">
+          <Logo />
         </Link>
       </header>
 

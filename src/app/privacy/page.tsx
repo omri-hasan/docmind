@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = { title: "פרטיות ואבטחה · DocMind" };
@@ -8,8 +9,8 @@ export default function PrivacyPage() {
   return (
     <>
       <header className="flex h-14 items-center px-4 sm:px-8">
-        <Link href="/" className="text-lg font-bold">
-          DocMind
+        <Link href="/">
+          <Logo />
         </Link>
       </header>
 

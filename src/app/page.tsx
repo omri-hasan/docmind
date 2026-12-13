@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LockKeyhole, MessageCircle, ScanText, type LucideIcon } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 
 // Public landing page. Signed-in users are sent to /library by the proxy.
@@ -7,7 +8,7 @@ export default function Home() {
   return (
     <>
       <header className="flex h-14 items-center justify-between px-4 sm:px-8">
-        <span className="text-lg font-bold">DocMind</span>
+        <Logo />
         <Link href="/login" className="text-sm font-medium text-primary">
           התחברות
         </Link>
