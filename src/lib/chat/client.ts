@@ -93,7 +93,15 @@ function toHistory(messages: ChatMessage[], question: string): ChatTurn[] {
   ].slice(-CHAT_LIMITS.historyTurns);
 }
 
-async function post(url: string, body: unknown): Promise<AnswerSegment[]> {
+const pickAnswer = (o: Record<string, unknown>) =>
+  Array.isArray(o.answer) ? (o.answer as AnswerSegment[]) : undefined;
+
+/** POSTs JSON and returns the picked part of the reply, or throws a ChatError in Hebrew. */
+export async function postChat<T = AnswerSegment[]>(
+  url: string,
+  body: unknown,
+  pick: (o: Record<string, unknown>) => T | undefined = pickAnswer as never,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -106,10 +114,11 @@ async function post(url: string, body: unknown): Promise<AnswerSegment[]> {
   }
   const data: unknown = await response.json().catch(() => null);
   const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
-  if (!response.ok || !Array.isArray(obj.answer)) {
+  const picked = response.ok ? pick(obj) : undefined;
+  if (picked === undefined) {
     throw new ChatError(typeof obj.error === "string" ? obj.error : "לא הצלחנו לקבל תשובה. נסה שוב.");
   }
-  return obj.answer as AnswerSegment[];
+  return picked;
 }
 
 export type AskResult = {
@@ -158,11 +167,11 @@ export async function askAboutDocument(
   previous: ChatMessage[],
   question: string,
 ): Promise<AskResult> {
-  const segments = await post("/api/chat/document", {
+  const segments = await postChat("/api/chat/document", {
     document: doc,
     messages: toHistory(previous, question),
   });
   return recordExchange(key, documentId, question, segments);
 }
 
-export { post as postChat, toHistory as chatHistory };
+export { toHistory as chatHistory };

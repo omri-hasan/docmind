@@ -30,6 +30,7 @@ function numberCitations(message: ChatMessage) {
 export function ChatThread({
   messages,
   pending,
+  pendingText = "Claude מחפש את התשובה…",
   error,
   notice,
   suggestions,
@@ -43,6 +44,8 @@ export function ChatThread({
 }: {
   messages: ChatMessage[];
   pending: boolean;
+  /** What to show while waiting for the answer. */
+  pendingText?: string;
   error?: string;
   /** A non-blocking note, e.g. "the answer was not saved". */
   notice?: string;
@@ -138,7 +141,7 @@ export function ChatThread({
         {pending && (
           <p className="mt-3 flex items-center gap-2 text-muted">
             <Loader2 size={18} aria-hidden="true" className="animate-spin" />
-            Claude מחפש את התשובה…
+            {pendingText}
           </p>
         )}
       </div>

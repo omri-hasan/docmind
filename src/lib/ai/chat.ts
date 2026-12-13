@@ -16,6 +16,7 @@ The user asks about one of their own documents. It is provided as document block
 transcribed text, and the key details the user reviewed and confirmed. Today's date is ${today()}.
 
 - Answer in Hebrew, short and direct: one to four sentences unless the user asks for more.
+- Plain text only: no Markdown (no asterisks, no # headings).
 - Base every factual statement on the provided documents and cite the passages you rely on.
 - If the answer is not in the document, say so plainly and do not guess. You may add a short general
   explanation, clearly marked as general and not from the document.
@@ -28,7 +29,10 @@ type Source = Citation["source"];
 /** Converts the API's content blocks into text segments with simplified citations. */
 export function toSegments(
   content: Anthropic.Beta.BetaContentBlock[],
-  describe: (documentIndex: number) => Pick<Citation, "source" | "documentId" | "documentTitle">,
+  describe: (cited: {
+    documentIndex: number;
+    startBlock?: number;
+  }) => Pick<Citation, "source" | "documentId" | "documentTitle">,
 ): AnswerSegment[] {
   const segments: AnswerSegment[] = [];
   for (const block of content) {
@@ -37,7 +41,10 @@ export function toSegments(
     for (const c of block.citations ?? []) {
       if (c.type === "char_location" || c.type === "page_location" || c.type === "content_block_location") {
         const quote = c.cited_text.replace(/\s+/g, " ").trim();
-        if (quote) citations.push({ quote: quote.slice(0, 400), ...describe(c.document_index) });
+        const startBlock = c.type === "content_block_location" ? c.start_block_index : undefined;
+        if (quote) {
+          citations.push({ quote: quote.slice(0, 400), ...describe({ documentIndex: c.document_index, startBlock }) });
+        }
       }
     }
     segments.push({ text: block.text, citations });
@@ -105,7 +112,9 @@ export async function answerAboutDocument(
   if (message.stop_reason === "refusal") {
     throw new AiError("לא ניתן לענות על השאלה הזו. נסה לנסח אותה אחרת.", 422);
   }
-  const segments = toSegments(message.content, (i) => ({ source: sources[i] ?? "text" }));
+  const segments = toSegments(message.content, ({ documentIndex }) => ({
+    source: sources[documentIndex] ?? "text",
+  }));
   if (!segments.some((s) => s.text.trim())) {
     throw new AiError("לא התקבלה תשובה. נסה שוב.", 502);
   }
