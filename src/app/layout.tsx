@@ -10,11 +10,17 @@ const heebo = Heebo({
 export const metadata: Metadata = {
   title: "DocMind: המסמכים שלך, מסודרים",
   description: "ארגון מסמכים אישיים עם בינה מלאכותית: סיווג, חילוץ פרטים, חיפוש ושאלות.",
+  applicationName: "DocMind",
+  // iOS: open from the home screen as an app, with the app's name under the icon.
+  appleWebApp: { capable: true, title: "DocMind", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Content may extend under the iPhone notch; the bottom nav already pads for it.
+  viewportFit: "cover",
   themeColor: "#ffffff",
 };
 

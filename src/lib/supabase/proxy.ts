@@ -10,7 +10,12 @@ function isPublicPath(path: string) {
     path.startsWith("/auth") ||
     path.startsWith("/forgot-password") ||
     path.startsWith("/accessibility") ||
-    path.startsWith("/privacy")
+    path.startsWith("/privacy") ||
+    // Install files: the browser fetches them without the user's session.
+    path === "/manifest.webmanifest" ||
+    path.startsWith("/icons/") ||
+    path.startsWith("/icon") ||
+    path.startsWith("/apple-icon")
   );
 }
 

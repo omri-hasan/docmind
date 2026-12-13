@@ -1,0 +1,36 @@
+"use client"; // Error boundaries must be Client Components
+
+import { useEffect } from "react";
+import Link from "next/link";
+
+// Shown when a page fails to render. Logs only the error type, never its
+// message, which could include document content.
+export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => {
+    console.error("page error:", error instanceof Error ? error.name : typeof error);
+  }, [error]);
+
+  return (
+    <main id="main" className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-16 text-center">
+      <h1 className="text-2xl font-bold">משהו השתבש</h1>
+      <p className="mt-2 text-muted">
+        לא הצלחנו להציג את הדף. המידע שלך לא נפגע. נסה שוב, ואם זה חוזר, רענן את הדף.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => retry()}
+          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:opacity-90"
+        >
+          ניסיון נוסף
+        </button>
+        <Link
+          href="/library"
+          className="inline-flex min-h-11 items-center rounded-xl border border-slate-500 px-5 font-medium hover:bg-slate-50"
+        >
+          למסמכים שלי
+        </Link>
+      </div>
+    </main>
+  );
+}
