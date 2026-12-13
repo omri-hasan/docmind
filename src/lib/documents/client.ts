@@ -185,6 +185,32 @@ export async function getDocument(key: CryptoKey, id: string): Promise<DocumentI
   return item;
 }
 
+/**
+ * Decrypts the analysis (fields, summary, full text) of every document that has
+ * one, for searching in the browser. Loaded after the list so it appears fast.
+ */
+export async function loadAnalyses(key: CryptoKey): Promise<Map<string, DocumentAnalysis>> {
+  const { data, error } = await supabase()
+    .from("documents")
+    .select("id,analysis_enc")
+    .not("analysis_enc", "is", null)
+    .returns<{ id: string; analysis_enc: string }[]>();
+  if (error) throw new DocumentError("לא הצלחנו לטעון את תוכן המסמכים לחיפוש.");
+  const entries = await Promise.all(
+    data.map(async (row) => {
+      try {
+        const analysis: DocumentAnalysis = JSON.parse(
+          await decryptText(key, row.analysis_enc, context(row.id, "analysis")),
+        );
+        return [row.id, analysis] as const;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return new Map(entries.filter((e) => e !== null));
+}
+
 /** Downloads the encrypted file and decrypts it in the browser. */
 export async function openDocumentFile(key: CryptoKey, item: DocumentItem): Promise<Blob> {
   const { data, error } = await supabase().storage.from(BUCKET).download(item.filePath);
