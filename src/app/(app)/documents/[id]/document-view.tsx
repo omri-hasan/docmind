@@ -11,6 +11,7 @@ import { analyzeDocument } from "@/lib/documents/analyze";
 import { AnalysisPanel } from "./analysis-panel";
 import { ReviewForm } from "./review-form";
 import { DocumentChat } from "./document-chat";
+import { DocumentReminders } from "./document-reminders";
 import {
   deleteDocument,
   DocumentError,
@@ -284,6 +285,7 @@ export function DocumentView({ id }: { id: string }) {
           />
         ))}
 
+      {doc && !analyzing && doc.analysis && <DocumentReminders doc={doc} />}
       {doc && !analyzing && <DocumentChat doc={doc} />}
 
       {doc && !fileUrl && !error && (

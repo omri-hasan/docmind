@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { FolderOpen, MessageCircle, Settings, Upload, type LucideIcon } from "lucide-react";
+import { BellRing, FolderOpen, MessageCircle, Settings, Upload, type LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; shortLabel: string; icon: LucideIcon };
 
@@ -11,6 +11,7 @@ const ITEMS: Item[] = [
   { href: "/library", label: "המסמכים שלי", shortLabel: "המסמכים שלי", icon: FolderOpen },
   { href: "/upload", label: "העלאה", shortLabel: "העלאה", icon: Upload },
   { href: "/ask", label: "שאל את DocMind", shortLabel: "שאל", icon: MessageCircle },
+  { href: "/reminders", label: "תזכורות", shortLabel: "תזכורות", icon: BellRing },
   { href: "/settings", label: "הגדרות", shortLabel: "הגדרות", icon: Settings },
 ];
 
@@ -82,7 +83,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ניווט ראשי"
-      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <NavItems variant="bottom" />
     </nav>

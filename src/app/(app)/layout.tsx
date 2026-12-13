@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CatalogProvider } from "@/components/catalog/catalog-provider";
 import { LockButton, VaultGate } from "@/components/vault/vault-gate";
 import { VaultProvider } from "@/components/vault/vault-provider";
+import { ReminderBell } from "@/components/reminders/reminder-bell";
 import { getCurrentUser } from "@/lib/auth";
 import { BottomNav, SideNav } from "./nav";
 
@@ -18,6 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             DocMind
           </Link>
           <div className="flex min-w-0 items-center gap-2">
+            <ReminderBell />
             <LockButton />
             <Suspense
               fallback={
