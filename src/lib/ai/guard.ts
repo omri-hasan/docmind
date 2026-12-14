@@ -4,6 +4,8 @@ import { isAiConfigured } from "@/lib/ai/errors";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
+const BLOCKED_MESSAGE = "החשבון שלך הושהה, ולכן אי אפשר להשתמש כרגע בניתוח ובשאלות. המסמכים שלך נשמרים.";
+
 /**
  * Every AI route starts here: verifies the signed-in user (the proxy is not an
  * authorization check), that AI is configured, and the user's usage limit.
@@ -26,6 +28,8 @@ export async function guardAiRequest(kind: "analyze" | "chat"): Promise<Response
     return fail(503, "לא הצלחנו לבדוק את מכסת השימוש. נסה שוב בעוד רגע.");
   }
   if (!allowed) {
+    const { data: blocked } = await supabase.rpc("is_blocked");
+    if (blocked === true) return fail(403, BLOCKED_MESSAGE);
     return fail(
       429,
       kind === "analyze"

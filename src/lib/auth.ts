@@ -7,6 +7,8 @@ export type CurrentUser = {
   id: string;
   email: string;
   displayName: string;
+  isAdmin: boolean;
+  isBlocked: boolean;
 };
 
 // The one place that reads the signed-in user on the server (Data Access Layer).
@@ -17,9 +19,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const claims = data?.claims;
   if (!claims) redirect("/login");
 
+  // "*" so this keeps working before migration 0010 adds role and blocked_at.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name")
+    .select("*")
     .eq("id", claims.sub)
     .maybeSingle();
 
@@ -28,5 +31,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
     id: claims.sub,
     email,
     displayName: profile?.display_name || email,
+    isAdmin: profile?.role === "admin" && !profile?.blocked_at,
+    isBlocked: Boolean(profile?.blocked_at),
   };
 });
