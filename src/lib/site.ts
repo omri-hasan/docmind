@@ -2,12 +2,14 @@
 
 // Accessibility coordinator, required in the accessibility statement by the
 // Equal Rights for Persons with Disabilities regulations (2013).
-// TODO: fill in before going public.
 export const ACCESSIBILITY_CONTACT: {
   name: string;
   email: string;
   phone?: string;
-} | null = null;
+} | null = {
+  name: "עומרי חסן",
+  email: "omrihasan215@gmail.com",
+};
 
 // Update whenever the statement or the accessibility of the site changes.
-export const ACCESSIBILITY_STATEMENT_UPDATED = "13.12.2026";
+export const ACCESSIBILITY_STATEMENT_UPDATED = "14.12.2026";
