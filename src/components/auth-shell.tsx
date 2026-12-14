@@ -14,7 +14,10 @@ export function AuthShell({
 }) {
   return (
     <>
-      <main id="main" className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
+      <main
+        id="main"
+        className="flex flex-1 flex-col items-center justify-center gap-6 bg-gradient-to-b from-accent/70 to-background p-4"
+      >
         <Link href="/">
           <Logo size="lg" />
         </Link>

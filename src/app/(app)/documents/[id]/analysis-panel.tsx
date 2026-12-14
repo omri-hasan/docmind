@@ -25,7 +25,7 @@ function Confidence({ value }: { value: number }) {
   const level = confidenceLevel(value);
   const Icon = level === "high" ? CheckCircle2 : level === "medium" ? CircleDot : AlertTriangle;
   const color =
-    level === "high" ? "text-emerald-800" : level === "medium" ? "text-slate-700" : "text-amber-800";
+    level === "high" ? "text-emerald-800" : level === "medium" ? "text-stone-700" : "text-amber-800";
   return (
     <span className={`inline-flex items-center gap-1 text-xs ${color}`}>
       <Icon size={14} aria-hidden="true" />
@@ -35,7 +35,7 @@ function Confidence({ value }: { value: number }) {
 }
 
 const buttonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium hover:bg-stone-50 disabled:opacity-60";
 
 export function AnalysisPanel({
   analysis,
@@ -133,7 +133,7 @@ export function AnalysisPanel({
         <div className="mt-4 space-y-5">
           <p>
             <span className="text-muted">{confirmed ? "קטגוריה: " : "קטגוריה מוצעת: "}</span>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium">
+            <span className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium">
               {categoryLabel || "ללא"}
             </span>
           </p>
@@ -182,7 +182,7 @@ export function AnalysisPanel({
               <h3 className="font-semibold">{confirmed ? "תגיות" : "תגיות מוצעות"}</h3>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {tags.map((tag) => (
-                  <li key={tag} className="rounded-full border border-slate-500 px-3 py-1 text-sm">
+                  <li key={tag} className="rounded-full border border-stone-500 px-3 py-1 text-sm">
                     {tag}
                   </li>
                 ))}

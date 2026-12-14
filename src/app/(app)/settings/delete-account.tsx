@@ -101,7 +101,7 @@ export function DeleteAccount() {
               value={typed}
               disabled={Boolean(step)}
               onChange={(e) => setTyped(e.target.value)}
-              className="min-h-11 w-full max-w-xs rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/30"
+              className="min-h-11 w-full max-w-xs rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-red-700 focus:ring-2 focus:ring-red-700/30"
             />
           </div>
           <div aria-live="polite">
@@ -129,7 +129,7 @@ export function DeleteAccount() {
                 setTyped("");
                 setError(undefined);
               }}
-              className="min-h-11 rounded-xl px-4 text-sm font-medium hover:bg-slate-50"
+              className="min-h-11 rounded-xl px-4 text-sm font-medium hover:bg-stone-50"
             >
               ביטול
             </button>

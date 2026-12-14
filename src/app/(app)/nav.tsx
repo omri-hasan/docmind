@@ -31,10 +31,12 @@ function NavLink({ item, variant, active }: { item: Item; variant: Variant; acti
   const className =
     variant === "side"
       ? `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-          active ? "bg-primary/10 text-primary" : "text-muted hover:bg-background hover:text-foreground"
+          active
+            ? "bg-accent font-semibold text-accent-foreground"
+            : "text-muted hover:bg-background hover:text-foreground"
         }`
-      : `flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-xs font-medium ${
-          active ? "text-primary" : "text-muted"
+      : `flex min-h-14 flex-col items-center justify-center gap-1 border-t-2 py-2 text-xs ${
+          active ? "border-primary font-semibold text-foreground" : "border-transparent font-medium text-muted"
         }`;
   return (
     <Link href={href} aria-current={active ? "page" : undefined} className={className}>
@@ -65,7 +67,7 @@ export function SideNav() {
   return (
     <nav
       aria-label="ניווט ראשי"
-      className="hidden w-56 shrink-0 flex-col gap-1 border-e border-border bg-card p-3 md:flex"
+      className="hidden w-56 shrink-0 flex-col gap-1 border-e border-dashed border-stone-300 p-3 md:flex"
     >
       <NavItems variant="side" />
       <Link
@@ -83,7 +85,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ניווט ראשי"
-      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <NavItems variant="bottom" />
     </nav>

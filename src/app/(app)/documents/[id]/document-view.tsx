@@ -205,7 +205,7 @@ export function DocumentView({ id }: { id: string }) {
             <a
               href={fileUrl}
               download={meta.fileName}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium hover:bg-stone-50"
             >
               <Download size={18} aria-hidden="true" />
               הורדה
@@ -215,7 +215,7 @@ export function DocumentView({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium text-red-800 hover:bg-red-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium text-red-800 hover:bg-red-50"
             >
               <Trash2 size={18} aria-hidden="true" />
               מחיקה

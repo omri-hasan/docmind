@@ -24,7 +24,7 @@ export function AuthForm() {
   return (
     <div className={cardClass}>
       {/* Two toggle buttons rather than ARIA tabs: simpler and fully keyboard-accessible. */}
-      <div role="group" aria-label="בחירת פעולה" className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+      <div role="group" aria-label="בחירת פעולה" className="mb-6 grid grid-cols-2 rounded-xl bg-stone-100 p-1">
         <ModeButton active={isLogin} onClick={() => setMode("login")}>
           התחברות
         </ModeButton>
@@ -36,7 +36,7 @@ export function AuthForm() {
       <form action={signInWithGoogle}>
         <button
           type="submit"
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-500 bg-white px-4 py-3 font-medium transition hover:bg-slate-50"
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-stone-500 bg-white px-4 py-3 font-medium transition hover:bg-stone-50"
         >
           <GoogleIcon />
           המשך עם Google

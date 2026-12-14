@@ -54,14 +54,14 @@ export function TagEditor({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex min-h-11 items-center rounded-full border border-slate-500 bg-white ps-3"
+              className="inline-flex min-h-11 items-center rounded-full border border-stone-500 bg-white ps-3"
             >
               <span>{tag}</span>
               <button
                 type="button"
                 onClick={() => remove(tag)}
                 aria-label={`הסרת התגית ${tag}`}
-                className="inline-flex size-11 items-center justify-center rounded-full hover:bg-slate-100"
+                className="inline-flex size-11 items-center justify-center rounded-full hover:bg-stone-100"
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -90,12 +90,12 @@ export function TagEditor({
               add();
             }
           }}
-          className="min-h-11 w-full min-w-0 rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+          className="min-h-11 w-full min-w-0 rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
         <button
           type="button"
           onClick={add}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-500 bg-card px-3 font-medium hover:bg-slate-50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-stone-500 bg-card px-3 font-medium hover:bg-stone-50"
         >
           <Plus size={16} aria-hidden="true" />
           הוספה

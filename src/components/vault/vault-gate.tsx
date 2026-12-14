@@ -268,7 +268,7 @@ function RecoveryKeyCard({ recoveryKey }: { recoveryKey: string }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-500 bg-slate-50 p-4">
+    <div className="mt-4 rounded-xl border border-stone-500 bg-stone-50 p-4">
       <p className="sr-only">מפתח השחזור:</p>
       <p dir="ltr" className="select-all break-all text-center font-mono text-base leading-loose tracking-wide">
         {recoveryKey}
@@ -277,7 +277,7 @@ function RecoveryKeyCard({ recoveryKey }: { recoveryKey: string }) {
         <button
           type="button"
           onClick={copy}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-500 bg-white px-4 text-sm font-medium hover:bg-slate-100"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-500 bg-white px-4 text-sm font-medium hover:bg-stone-100"
         >
           <Copy size={16} aria-hidden="true" />
           העתקה
@@ -285,7 +285,7 @@ function RecoveryKeyCard({ recoveryKey }: { recoveryKey: string }) {
         <button
           type="button"
           onClick={download}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-500 bg-white px-4 text-sm font-medium hover:bg-slate-100"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-500 bg-white px-4 text-sm font-medium hover:bg-stone-100"
         >
           <Download size={16} aria-hidden="true" />
           הורדה כקובץ

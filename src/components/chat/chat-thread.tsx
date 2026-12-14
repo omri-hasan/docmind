@@ -7,7 +7,7 @@ import type { Citation } from "@/lib/ai/chat-types";
 import type { ChatMessage } from "@/lib/chat/client";
 
 const buttonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium hover:bg-stone-50 disabled:opacity-60";
 
 /** Numbers each distinct quote once per answer, in order of appearance. */
 function numberCitations(message: ChatMessage) {
@@ -87,7 +87,7 @@ export function ChatThread({
             {messages.map((m) => {
               if (m.role === "user") {
                 return (
-                  <li key={m.id} className="ms-auto max-w-[85%] rounded-2xl bg-indigo-50 px-4 py-2">
+                  <li key={m.id} className="ms-auto max-w-[85%] rounded-2xl bg-accent px-4 py-2">
                     <span className="sr-only">שאלת: </span>
                     <span className="whitespace-pre-wrap">{m.text}</span>
                   </li>
@@ -124,7 +124,7 @@ export function ChatThread({
                             <span className="font-semibold">[{i + 1}]</span>
                             <span>
                               {citationLabel(c)}:{" "}
-                              <q className="text-slate-700">
+                              <q className="text-stone-700">
                                 <bdi>{c.quote}</bdi>
                               </q>
                             </span>
@@ -161,7 +161,7 @@ export function ChatThread({
                   type="button"
                   onClick={() => void ask(s)}
                   disabled={pending}
-                  className="min-h-11 rounded-full border border-slate-500 px-4 text-sm hover:bg-slate-50 disabled:opacity-60"
+                  className="min-h-11 rounded-full border border-stone-500 px-4 text-sm hover:bg-stone-50 disabled:opacity-60"
                 >
                   {s}
                 </button>
@@ -198,7 +198,7 @@ export function ChatThread({
                 void ask(draft);
               }
             }}
-            className="min-h-11 w-full resize-y rounded-xl border border-slate-500 bg-white px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:bg-slate-100"
+            className="min-h-11 w-full resize-y rounded-xl border border-stone-500 bg-white px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:bg-stone-100"
           />
           <button
             type="submit"

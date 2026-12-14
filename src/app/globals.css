@@ -4,14 +4,19 @@
  * Colors are chosen for Israeli Standard 5568 / WCAG 2.x AA contrast:
  * text ≥ 4.5:1 and borders of controls ≥ 3:1 against their background.
  */
+/* Warm "paper" look inspired by the Mainline template, in the logo's colors:
+ * near-black ink for primary actions, a beige accent, an amber highlight. */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #475569; /* slate-600: 7:1 on white, 6.7:1 on slate-100 */
+  --background: #f6f2ea; /* warm cream */
+  --foreground: #1c1917; /* stone-900 */
+  --muted: #57534e; /* stone-600: 7.6:1 on white, 6.8:1 on the cream */
   --card: #ffffff;
-  --border: #e2e8f0; /* decorative dividers only, never a control's outline */
-  --primary: #4338ca; /* indigo-700: 7.9:1 on white */
-  --primary-foreground: #ffffff;
+  --border: #e7e0d3; /* decorative dividers only, never a control's outline */
+  --primary: #1c1917; /* ink, the logo's dark: 17:1 on white. Links stay underlined. */
+  --primary-foreground: #fafaf9;
+  --accent: #ede3cf; /* beige surface for secondary buttons and highlights */
+  --accent-foreground: #1c1917; /* 13:1 on the beige */
+  --highlight: #f59e0b; /* the logo's amber dot: decoration only, never text */
 }
 
 @theme inline {
@@ -22,6 +27,9 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
   --font-sans: var(--font-heebo), system-ui, sans-serif;
 }
 

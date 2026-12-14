@@ -29,7 +29,7 @@ export default function SettingsPage() {
 
       <Link
         href="/settings/catalog"
-        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-slate-50"
+        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-stone-50"
       >
         <span>
           <span className="block font-semibold">קטגוריות ותגיות</span>
@@ -42,7 +42,7 @@ export default function SettingsPage() {
 
       <Link
         href="/privacy"
-        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-slate-50"
+        className="flex min-h-11 items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6 hover:bg-stone-50"
       >
         <span>
           <span className="block font-semibold">פרטיות ואבטחה</span>

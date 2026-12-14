@@ -30,7 +30,7 @@ export function Field({
         aria-describedby={hintId}
         dir={ltr ? "ltr" : undefined}
         {...input}
-        className="w-full rounded-xl border border-slate-500 bg-white px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30"
+        className="w-full rounded-xl border border-stone-500 bg-white px-3 py-2.5 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30"
       />
       {hint && (
         <p id={hintId} className="mt-1 text-xs text-muted">

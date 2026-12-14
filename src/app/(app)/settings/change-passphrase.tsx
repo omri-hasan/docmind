@@ -39,7 +39,7 @@ export function ChangePassphrase() {
             setOpen(true);
             setMessage(undefined);
           }}
-          className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-slate-500 px-4 text-sm font-medium hover:bg-slate-50"
+          className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-stone-500 px-4 text-sm font-medium hover:bg-stone-50"
         >
           שינוי סיסמת הכספת
         </button>
@@ -95,7 +95,7 @@ export function ChangePassphrase() {
                 setOpen(false);
                 setError(undefined);
               }}
-              className="min-h-11 rounded-xl px-4 font-medium hover:bg-slate-50"
+              className="min-h-11 rounded-xl px-4 font-medium hover:bg-stone-50"
             >
               ביטול
             </button>

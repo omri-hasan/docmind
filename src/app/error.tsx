@@ -27,7 +27,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         </button>
         <Link
           href="/library"
-          className="inline-flex min-h-11 items-center rounded-xl border border-slate-500 px-5 font-medium hover:bg-slate-50"
+          className="inline-flex min-h-11 items-center rounded-xl border border-stone-500 px-5 font-medium hover:bg-stone-50"
         >
           חזרה למסמכים
         </Link>

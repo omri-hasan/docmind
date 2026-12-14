@@ -53,10 +53,10 @@ const HIT_LABELS: Record<NonNullable<Match["hit"]>["where"], string> = {
 };
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+  "min-h-11 w-full rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
 const labelClass = "mb-1 block text-sm font-medium";
 const toolButton =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-3 font-medium hover:bg-slate-50";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-3 font-medium hover:bg-stone-50";
 
 const localDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
 
@@ -138,7 +138,7 @@ export function DocumentList() {
 
   if (documents.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-500 bg-card px-6 py-14 text-center">
+      <div className="flex flex-col items-center rounded-2xl border border-dashed border-stone-500 bg-card px-6 py-14 text-center">
         <FileText size={40} className="text-primary" aria-hidden="true" />
         <p className="mt-4 font-medium">עוד אין כאן מסמכים</p>
         <p className="mt-1 text-sm text-muted">העלה מסמך ראשון, והוא יופיע כאן.</p>
@@ -171,7 +171,7 @@ export function DocumentList() {
             <Search
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute start-3 top-1/2 -transtone-y-1/2 text-muted"
             />
             <input
               id={`${id}-q`}
@@ -225,7 +225,7 @@ export function DocumentList() {
             </select>
           </div>
 
-          <div role="group" aria-label="תצוגה" className="ms-auto flex rounded-xl border border-slate-500 p-0.5">
+          <div role="group" aria-label="תצוגה" className="ms-auto flex rounded-xl border border-stone-500 p-0.5">
             {(
               [
                 ["grid", "רשת", LayoutGrid],
@@ -238,7 +238,7 @@ export function DocumentList() {
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
                 className={`inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium ${
-                  view === value ? "bg-primary text-primary-foreground" : "hover:bg-slate-100"
+                  view === value ? "bg-primary text-primary-foreground" : "hover:bg-stone-100"
                 }`}
               >
                 <Icon size={16} aria-hidden="true" />
@@ -369,7 +369,7 @@ export function DocumentList() {
       </p>
 
       {results.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-500 bg-card px-6 py-10 text-center">
+        <div className="rounded-2xl border border-dashed border-stone-500 bg-card px-6 py-10 text-center">
           <p className="font-medium">לא נמצאו מסמכים שמתאימים לחיפוש</p>
           <p className="mt-1 text-sm text-muted">נסה מילה אחרת, או נקה את הסינון.</p>
           <button type="button" onClick={clearAll} className={`${toolButton} mt-4`}>
@@ -402,19 +402,19 @@ export function DocumentList() {
                     </span>
                     <span className="mt-2 flex flex-wrap gap-1.5">
                       {found.categoryName && (
-                        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-900">
+                        <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground">
                           {found.categoryName}
                         </span>
                       )}
                       {doc.status !== "ready" && (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        <span className="rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700">
                           {STATUS_LABELS[doc.status]}
                         </span>
                       )}
                       {found.tagNames.slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="rounded-full border border-slate-400 px-2.5 py-0.5 text-xs text-slate-700"
+                          className="rounded-full border border-stone-400 px-2.5 py-0.5 text-xs text-stone-700"
                         >
                           {tag}
                         </span>
@@ -424,7 +424,7 @@ export function DocumentList() {
                       )}
                     </span>
                     {hit && (
-                      <span className="mt-2 block text-sm text-slate-700">
+                      <span className="mt-2 block text-sm text-stone-700">
                         <span className="font-medium">נמצא {HIT_LABELS[hit.where]}: </span>
                         <bdi>{hit.snippet}</bdi>
                       </span>

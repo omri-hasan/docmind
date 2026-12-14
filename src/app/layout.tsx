@@ -21,7 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Content may extend under the iPhone notch; the bottom nav already pads for it.
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: "#f6f2ea",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

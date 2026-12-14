@@ -16,9 +16,9 @@ import {
 } from "@/lib/catalog/catalog";
 
 const inputClass =
-  "min-h-11 w-full min-w-0 rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+  "min-h-11 w-full min-w-0 rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
 const buttonClass =
-  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-500 bg-card px-3 text-sm font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-stone-500 bg-card px-3 text-sm font-medium hover:bg-stone-50 disabled:opacity-60";
 
 const TEXT = {
   categories: {
@@ -249,7 +249,7 @@ function ListSection({ list }: { list: CatalogList }) {
                       pendingFocus.current = `${id}-rename-${entry.id}`;
                     }}
                     aria-label={`שינוי השם של ${entry.name}`}
-                    className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-slate-100"
+                    className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-stone-100"
                   >
                     <Pencil size={18} aria-hidden="true" />
                   </button>

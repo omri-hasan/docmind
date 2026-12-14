@@ -19,7 +19,7 @@ import { localToday, relativeDays } from "@/lib/reminders/logic";
 
 const hebrewDate = (iso: string) => formatFieldValue({ kind: "date", value: iso });
 const buttonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 text-sm font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 text-sm font-medium hover:bg-stone-50 disabled:opacity-60";
 
 export function RemindersList() {
   const { key } = useVault();

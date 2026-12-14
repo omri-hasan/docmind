@@ -26,7 +26,7 @@ import {
 
 const hebrewDate = (iso: string) => formatFieldValue({ kind: "date", value: iso });
 const buttonClass =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 text-sm font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 text-sm font-medium hover:bg-stone-50 disabled:opacity-60";
 const primaryClass =
   "inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
 
@@ -90,7 +90,7 @@ export function DocumentReminders({ doc }: { doc: DocumentItem }) {
       {groups.length > 0 && (
         <ul className="mt-3 space-y-2">
           {groups.map((g) => (
-            <li key={g.groupId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
+            <li key={g.groupId} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2">
               <div className="text-sm">
                 {g.content ? (
                   <>
@@ -244,7 +244,7 @@ function ManualReminder({
           maxLength={120}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="למשל: להתקשר לחדש את הביטוח"
-          className="min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+          className="min-h-11 w-full rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
       </div>
       <div>
@@ -257,7 +257,7 @@ function ManualReminder({
           min={today}
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="min-h-11 rounded-xl border border-slate-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+          className="min-h-11 rounded-xl border border-stone-500 bg-white px-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
         />
       </div>
       <OffsetPicker value={offsets} onChange={setOffsets} legend="מתי להזכיר (ותמיד ביום עצמו אם כל המועדים עברו)" />

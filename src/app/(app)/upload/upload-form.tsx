@@ -82,7 +82,7 @@ export function UploadForm() {
         <label
           htmlFor={fileInputId}
           className={`flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary ${
-            dragging ? "border-primary bg-primary/5" : "border-slate-500 bg-card hover:bg-slate-50"
+            dragging ? "border-primary bg-primary/5" : "border-stone-500 bg-card hover:bg-stone-50"
           }`}
         >
           <FileUp size={40} className="text-primary" aria-hidden="true" />
@@ -108,7 +108,7 @@ export function UploadForm() {
         />
         <label
           htmlFor={cameraInputId}
-          className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium hover:bg-slate-50 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
+          className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium hover:bg-stone-50 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
         >
           <Camera size={20} aria-hidden="true" />
           צילום מסמך במצלמה

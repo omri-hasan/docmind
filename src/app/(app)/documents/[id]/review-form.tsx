@@ -34,10 +34,10 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 type Row = ExtractedField & { uid: string };
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-slate-500 bg-white px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
+  "min-h-11 w-full rounded-xl border border-stone-500 bg-white px-3 py-2 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30";
 const labelClass = "mb-1 block text-sm font-medium";
 const secondaryButton =
-  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-500 bg-card px-4 font-medium hover:bg-slate-50 disabled:opacity-60";
+  "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-4 font-medium hover:bg-stone-50 disabled:opacity-60";
 
 let uidCounter = 0;
 const newUid = () => `row-${++uidCounter}`;
