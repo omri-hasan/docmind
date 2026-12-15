@@ -16,7 +16,7 @@ import { FormMessage } from "@/components/form";
 import { useVault } from "@/components/vault/vault-provider";
 import { useCatalog } from "@/components/catalog/catalog-provider";
 import { sortedByName } from "@/lib/catalog/catalog";
-import type { DocumentAnalysis } from "@/lib/ai/analysis-types";
+import type { DocumentAnalysis, ExtractedField } from "@/lib/ai/analysis-types";
 import {
   DocumentError,
   fileKind,
@@ -59,6 +59,29 @@ const toolButton =
   "inline-flex min-h-11 items-center gap-2 rounded-xl border border-stone-500 bg-card px-3 font-medium hover:bg-stone-50";
 
 const localDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+
+const DEADLINE_ROLES = new Set(["expiry", "renewal", "warranty_end", "payment_due"]);
+
+/** Up to two details people search for (policy number, expiry, amount), shown on search results. */
+function KeyDetails({ fields, skip }: { fields: ExtractedField[]; skip?: string }) {
+  const rank = (f: ExtractedField) =>
+    f.kind === "identifier" ? 0 : f.kind === "date" && f.dateRole && DEADLINE_ROLES.has(f.dateRole) ? 1 : f.kind === "amount" ? 2 : 9;
+  const picked = fields
+    .filter((f) => rank(f) < 9 && !(skip && skip.includes(f.value)))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, 2);
+  if (!picked.length) return null;
+  return (
+    <span className="mt-2 block space-y-0.5 text-sm text-stone-700">
+      {picked.map((f) => (
+        <span key={`${f.label}:${f.value}`} className="block">
+          <span className="font-medium">{f.label}: </span>
+          <bdi>{/^\d{4}-\d{2}-\d{2}$/.test(f.value) ? f.value.split("-").reverse().join(".") : f.value}</bdi>
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function readStored<T>(storage: "local" | "session", key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -428,6 +451,9 @@ export function DocumentList() {
                         <span className="font-medium">נמצא {HIT_LABELS[hit.where]}: </span>
                         <bdi>{hit.snippet}</bdi>
                       </span>
+                    )}
+                    {filters.query.trim() && (
+                      <KeyDetails fields={analyses?.get(found.id)?.fields ?? []} skip={hit?.where === "field" ? hit.snippet : undefined} />
                     )}
                   </span>
                 </Link>

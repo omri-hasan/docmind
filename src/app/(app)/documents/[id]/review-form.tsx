@@ -454,7 +454,9 @@ function ReviewFormInner({
         </button>
       </fieldset>
 
-      <div className="space-y-3 border-t border-border pt-4">
+      {/* Stays at the bottom of the screen while scrolling through many fields,
+          above the mobile tab bar (3.5rem + the phone's safe area). */}
+      <div className="sticky bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-[5] -mx-5 -mb-5 space-y-3 rounded-b-2xl border-t border-border bg-card/95 px-5 py-4 backdrop-blur md:bottom-0">
         <FormMessage error={error} />
         <div className="flex flex-wrap gap-2">
           <button

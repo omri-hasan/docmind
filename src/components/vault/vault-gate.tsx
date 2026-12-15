@@ -264,7 +264,9 @@ function RecoveryKeyCard({ recoveryKey }: { recoveryKey: string }) {
     a.download = "docmind-recovery-key.txt";
     a.click();
     URL.revokeObjectURL(url);
-    setStatus("הקובץ הורד.");
+    setStatus(
+      "הקובץ docmind-recovery-key.txt נשמר בתיקיית ההורדות שלך. העבר אותו למקום בטוח, למשל מנהל סיסמאות או דיסק חיצוני, ומחק אותו מתיקיית ההורדות.",
+    );
   }
 
   return (
