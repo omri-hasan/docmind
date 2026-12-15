@@ -8,10 +8,15 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "נשלחו יותר מדי מיילים. נסה שוב בעוד כמה דקות.",
   over_request_rate_limit: "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.",
   signup_disabled: "ההרשמה סגורה כרגע.",
-  email_address_invalid: "כתובת האימייל לא תקינה.",
+  email_address_invalid: "כתובת האימייל לא תקינה. בדוק שהיא כתובה נכון, למשל name@gmail.com.",
+  validation_failed: "אחד הפרטים לא תקין. בדוק את כתובת האימייל ואת הסיסמה.",
+  email_provider_disabled:
+    "כניסה עם אימייל וסיסמה לא זמינה כרגע. אפשר להמשיך עם Google, או לנסות שוב מאוחר יותר.",
+  over_sms_send_rate_limit: "יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.",
 };
 
-export const GENERIC_AUTH_ERROR = "משהו השתבש. נסה שוב.";
+export const GENERIC_AUTH_ERROR =
+  "לא הצלחנו להשלים את הפעולה בגלל תקלה אצלנו. נסה שוב בעוד רגע, או המשך עם Google.";
 
 export function authErrorMessage(code: string | undefined): string {
   return (code && MESSAGES[code]) || GENERIC_AUTH_ERROR;

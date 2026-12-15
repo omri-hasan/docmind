@@ -51,9 +51,25 @@ export function AuthForm() {
 
       <form key={mode} action={isLogin ? loginAction : signupAction} className="space-y-4">
         {!isLogin && (
-          <Field label="שם מלא" name="fullName" type="text" autoComplete="name" optional />
+          <Field
+            label="שם מלא"
+            name="fullName"
+            type="text"
+            autoComplete="name"
+            defaultValue={signupState?.fullName}
+            optional
+          />
         )}
-        <Field label="אימייל" name="email" type="email" autoComplete="email" ltr required />
+        {/* After an error the action returns what was typed, so the form keeps it. */}
+        <Field
+          label="אימייל"
+          name="email"
+          type="email"
+          autoComplete="email"
+          defaultValue={state?.email}
+          ltr
+          required
+        />
         <Field
           label="סיסמה"
           name="password"

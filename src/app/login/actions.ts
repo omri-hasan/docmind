@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { createClient } from "@/lib/supabase/server";
 
-export type AuthState = { error?: string; message?: string } | undefined;
+// email/fullName are sent back after an error so the form can keep them.
+// The password never is.
+export type AuthState = { error?: string; message?: string; email?: string; fullName?: string } | undefined;
 
 const MIN_PASSWORD = 8;
 
@@ -19,18 +21,27 @@ async function siteOrigin() {
   return `${proto}://${host}`;
 }
 
+// Error type, code and HTTP status only: never the email or password.
+function logAuthError(step: string, error: { name?: string; code?: string; status?: number }) {
+  console.error(`auth: ${step} failed`, error.name, error.code ?? "no-code", error.status ?? "no-status");
+}
+
 function field(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
 }
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = field(formData, "email");
+  const fullName = undefined;
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "יש למלא אימייל וסיסמה." };
+  if (!email || !password) return { error: "יש למלא אימייל וסיסמה.", email, fullName };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: authErrorMessage(error.code) };
+  if (error) {
+    logAuthError("sign-in", error);
+    return { error: authErrorMessage(error.code), email, fullName };
+  }
 
   redirect("/library");
 }
@@ -39,9 +50,9 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const fullName = field(formData, "fullName");
   const email = field(formData, "email");
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "יש למלא אימייל וסיסמה." };
+  if (!email || !password) return { error: "יש למלא אימייל וסיסמה.", email, fullName };
   if (password.length < MIN_PASSWORD) {
-    return { error: `הסיסמה צריכה להכיל לפחות ${MIN_PASSWORD} תווים.` };
+    return { error: `הסיסמה צריכה להכיל לפחות ${MIN_PASSWORD} תווים.`, email, fullName };
   }
 
   const supabase = await createClient();
@@ -53,7 +64,10 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       emailRedirectTo: `${await siteOrigin()}/auth/callback`,
     },
   });
-  if (error) return { error: authErrorMessage(error.code) };
+  if (error) {
+    logAuthError("sign-up", error);
+    return { error: authErrorMessage(error.code), email, fullName };
+  }
 
   // Email confirmation turned off in Supabase: the user is signed in already.
   if (data.session) redirect("/library");
