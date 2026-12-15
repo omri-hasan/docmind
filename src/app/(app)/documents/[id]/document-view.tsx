@@ -12,6 +12,7 @@ import { AnalysisPanel } from "./analysis-panel";
 import { ReviewForm } from "./review-form";
 import { DocumentChat } from "./document-chat";
 import { DocumentReminders } from "./document-reminders";
+import { ShareButton } from "./share-button";
 import {
   deleteDocument,
   DocumentError,
@@ -32,6 +33,7 @@ export function DocumentView({ id }: { id: string }) {
   const router = useRouter();
   const [doc, setDoc] = useState<DocumentItem | null | undefined>(undefined);
   const [fileUrl, setFileUrl] = useState<string>();
+  const [fileBlob, setFileBlob] = useState<Blob>();
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -104,6 +106,7 @@ export function DocumentView({ id }: { id: string }) {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
         setFileUrl(url);
+        setFileBlob(blob);
       } catch (err) {
         if (!cancelled) setError(errorText(err));
       }
@@ -211,6 +214,7 @@ export function DocumentView({ id }: { id: string }) {
               הורדה
             </a>
           )}
+          {fileBlob && meta && <ShareButton blob={fileBlob} fileName={meta.fileName} title={title} />}
           {!confirmDelete ? (
             <button
               type="button"
