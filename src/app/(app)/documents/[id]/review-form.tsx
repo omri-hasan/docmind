@@ -172,7 +172,8 @@ function ReviewFormInner({
     event.preventDefault();
     setError(undefined);
 
-    const cleanTitle = cleanName(title.slice(0, 80)) || title.trim().slice(0, 80);
+    // Not cleanName(): that one is for category/tag names and stops at 40 characters.
+    const cleanTitle = title.replace(/\s+/g, " ").trim().slice(0, 80);
     if (!cleanTitle) return setError("צריך כותרת למסמך. כתוב שם קצר שתזהה ברשימה.");
     if (categoryChoice === NEW_CATEGORY && !cleanName(newCategory)) {
       setFocusTarget(`${formId}-new-category`);

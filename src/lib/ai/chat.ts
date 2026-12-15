@@ -1,5 +1,6 @@
 import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
+import { citableBlocks } from "@/lib/ai/blocks";
 import { AiError, anthropic, toAiError } from "@/lib/ai/errors";
 import type { AnswerSegment, ChatTurn, Citation, DocumentContext } from "@/lib/ai/chat-types";
 
@@ -43,7 +44,8 @@ export function toSegments(
         const quote = c.cited_text.replace(/\s+/g, " ").trim();
         const startBlock = c.type === "content_block_location" ? c.start_block_index : undefined;
         if (quote) {
-          citations.push({ quote: quote.slice(0, 400), ...describe({ documentIndex: c.document_index, startBlock }) });
+          const short = quote.length > 700 ? `${quote.slice(0, 700)}…` : quote;
+          citations.push({ quote: short, ...describe({ documentIndex: c.document_index, startBlock }) });
         }
       }
     }
@@ -62,7 +64,10 @@ export async function answerAboutDocument(
     sources.push("text");
     documents.push({
       type: "document",
-      source: { type: "text", media_type: "text/plain", data: doc.text },
+      source: {
+        type: "content",
+        content: citableBlocks(doc.text).map((text) => ({ type: "text" as const, text })),
+      },
       title: doc.title,
       context: doc.summary ? `סיכום: ${doc.summary}` : undefined,
       citations: { enabled: true },

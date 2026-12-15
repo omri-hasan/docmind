@@ -48,6 +48,10 @@ export function UploadForm() {
     setError(undefined);
     try {
       const id = await uploadDocument(key, userId, file, setStep);
+      // Next.js keeps this page alive (hidden) after navigating away, so reset
+      // it now; otherwise coming back shows "שומר…" with the buttons disabled.
+      setStep(null);
+      setFile(null);
       router.push(`/documents/${id}`);
     } catch (err) {
       setError(err instanceof DocumentError ? err.message : "משהו השתבש. נסה שוב.");
