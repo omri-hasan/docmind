@@ -27,7 +27,8 @@
 - [ ] מעבר על 14 סוגי "שאריות הצ'אט" והפקת קובץ Word
 
 ## שלב 5: הכנה להגשת הגמר ול-Demo Day
-- [ ] docs/requirements.md ו-docs/architecture.md עם תרשים (Claude)
-- [ ] README מעודכן, והחלטה אם הריפו ציבורי
+- [x] docs/requirements.md ו-docs/architecture.md עם תרשים (Claude), כולל החלטת MCP
+- [x] README מעודכן
+- [ ] החלטה אם הריפו ציבורי
 - [ ] עדכון המצגת
 - [ ] חזרה על ההסברים: הצפנה, RLS, שרת מול לקוח (ביחד)
