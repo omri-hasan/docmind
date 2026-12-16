@@ -12,4 +12,4 @@ export const ACCESSIBILITY_CONTACT: {
 };
 
 // Update whenever the statement or the accessibility of the site changes.
-export const ACCESSIBILITY_STATEMENT_UPDATED = "14.12.2026";
+export const ACCESSIBILITY_STATEMENT_UPDATED = "16.12.2026";

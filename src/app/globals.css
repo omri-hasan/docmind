@@ -46,6 +46,56 @@ body {
   border-radius: 6px;
 }
 
+/* ---- Accessibility menu choices (classes on <html>, see accessibility-menu.tsx) ---- */
+/* Text size: Tailwind sizes are in rem, so the whole page scales. */
+html.a11y-size-1 { font-size: 115%; }
+html.a11y-size-2 { font-size: 130%; }
+
+/* High contrast: black on white, black borders. Overrides the theme and the
+ * stone/amber palette used for muted text, borders and badges. */
+html.a11y-contrast {
+  --background: #ffffff;
+  --foreground: #000000;
+  --muted: #000000;
+  --card: #ffffff;
+  --border: #000000;
+  --primary: #000000;
+  --primary-foreground: #ffffff;
+  --accent: #ffffff;
+  --accent-foreground: #000000;
+  --color-stone-50: #ffffff;
+  --color-stone-100: #ffffff;
+  --color-stone-200: #ffffff;
+  --color-stone-300: #000000;
+  --color-stone-400: #000000;
+  --color-stone-500: #000000;
+  --color-stone-600: #000000;
+  --color-stone-700: #000000;
+  --color-stone-800: #000000;
+  --color-stone-900: #000000;
+  --color-amber-50: #ffffff;
+  --color-amber-600: #000000;
+  --color-amber-900: #000000;
+}
+html.a11y-contrast img { filter: contrast(1.2); }
+
+/* Underline every link, and make it bold. */
+html.a11y-links a { text-decoration: underline !important; text-underline-offset: 3px; font-weight: 700; }
+
+/* A plain system font instead of Heebo, with wider letter spacing. */
+html.a11y-font body, html.a11y-font button, html.a11y-font input, html.a11y-font select, html.a11y-font textarea {
+  font-family: Arial, "Segoe UI", sans-serif !important;
+  letter-spacing: 0.02em;
+}
+
+/* Stop animations, the same as the system's reduce-motion setting. */
+html.a11y-motion *, html.a11y-motion *::before, html.a11y-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Respect the "reduce motion" setting of the operating system. */
 @media (prefers-reduced-motion: reduce) {
   *,

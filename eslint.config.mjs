@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Course documents and the Node script that builds the spec's Word file.
+    "docs/**",
   ]),
 ]);
 

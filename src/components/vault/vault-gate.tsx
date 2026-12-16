@@ -19,7 +19,7 @@ import {
 } from "@/lib/vault/store";
 import { AUTO_LOCK_MINUTES, useVaultContext } from "./vault-provider";
 
-export const MIN_PASSPHRASE = 10;
+export const MIN_PASSPHRASE = 8;
 const GENERIC_ERROR = "משהו השתבש. נסה שוב.";
 
 export function checkPassphrase(passphrase: string, confirm: string) {
