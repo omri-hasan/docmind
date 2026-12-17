@@ -46,6 +46,12 @@ body {
   border-radius: 6px;
 }
 
+/* The accessibility button: bottom corner, raised above the app's bottom navigation on phones. */
+.a11y-fab { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+@media (max-width: 767px) {
+  body:has([data-bottom-nav]) .a11y-fab { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+}
+
 /* ---- Accessibility menu choices (classes on <html>, see accessibility-menu.tsx) ---- */
 /* Text size: Tailwind sizes are in rem, so the whole page scales. */
 html.a11y-size-1 { font-size: 115%; }

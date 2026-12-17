@@ -85,6 +85,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ניווט ראשי"
+      data-bottom-nav
       className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <NavItems variant="bottom" />

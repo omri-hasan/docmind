@@ -25,7 +25,7 @@ export default function Home() {
           aria-label="ניווט באתר"
           className="mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-border bg-card/90 py-2 ps-5 pe-2 shadow-sm backdrop-blur"
         >
-          <Link href="/" className="shrink-0">
+          <Link href="/" aria-label="DocMind, דף הבית" className="shrink-0">
             <Logo />
           </Link>
           <div className="flex items-center gap-1 sm:gap-2">
@@ -37,7 +37,7 @@ export default function Home() {
             </a>
             <Link
               href="/privacy"
-              className="hidden min-h-11 items-center rounded-full px-3 text-sm font-medium text-muted hover:text-foreground sm:inline-flex"
+              className="inline-flex min-h-11 items-center rounded-full px-2 text-sm font-medium text-muted hover:text-foreground sm:px-3"
             >
               פרטיות
             </Link>
@@ -82,7 +82,7 @@ export default function Home() {
             <HeroPoint icon={ScanText} title="קורא ומסווג" text="קטגוריה, תגיות וסיכום קצר לכל מסמך." />
             <HeroPoint icon={Search} title="מוצא כל פרט" text="חיפוש בטקסט, בתאריכים ובמספרי פוליסה." />
             <HeroPoint icon={MessageCircle} title="עונה על שאלות" text="עם הפניה למסמך שממנו הגיעה התשובה." />
-            <HeroPoint icon={LockKeyhole} title="מוצפן אצלך" text="אף אחד אחר לא יכול לקרוא את המסמכים." />
+            <HeroPoint icon={LockKeyhole} title="מוצפן אצלך" text="המסמכים נשמרים מוצפנים, במפתח שרק לך יש." />
           </ul>
         </section>
 
@@ -139,11 +139,14 @@ export default function Home() {
           <div className="mx-auto max-w-5xl rounded-3xl bg-primary px-6 py-12 text-primary-foreground sm:px-12">
             <ShieldCheck size={36} aria-hidden="true" className="text-highlight" />
             <h2 id="privacy-title" className="mt-4 max-w-2xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-              מוצפן אצלך. גם אנחנו לא יכולים לקרוא.
+              מוצפן אצלך. גם אנחנו לא יכולים לקרוא את מה שנשמר.
             </h2>
-            <ul className="mt-6 grid gap-3 text-stone-300 sm:grid-cols-3">
+            <ul className="mt-6 grid gap-3 text-stone-300 sm:grid-cols-2">
               <li>המסמכים מוצפנים בדפדפן שלך, לפני שהם נשמרים.</li>
               <li>המפתח נשאר אצלך. למנהלי המערכת אין אליו גישה.</li>
+              <li>
+                כשמבקשים ניתוח או שואלים שאלה, התוכן עובר לרגע דרך השרת ל-AI, ולא נשמר שם.
+              </li>
               <li>מוחקים את החשבון, וכל המידע נמחק איתו.</li>
             </ul>
             <Link

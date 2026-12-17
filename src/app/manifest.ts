@@ -16,7 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait",
     background_color: "#f6f2ea",
-    theme_color: "#111827",
+    // Same as the theme-color meta in layout.tsx, so the status bar matches the site.
+    theme_color: "#f6f2ea",
     categories: ["productivity", "utilities"],
     icons: [
       { src: "/icons/192", sizes: "192x192", type: "image/png", purpose: "any" },

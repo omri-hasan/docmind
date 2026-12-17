@@ -2,21 +2,13 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env";
 
-// Pages anyone can open without signing in.
-function isPublicPath(path: string) {
-  return (
-    path === "/" ||
-    path.startsWith("/login") ||
-    path.startsWith("/auth") ||
-    path.startsWith("/forgot-password") ||
-    path.startsWith("/accessibility") ||
-    path.startsWith("/privacy") ||
-    // Install files: the browser fetches them without the user's session.
-    path === "/manifest.webmanifest" ||
-    path.startsWith("/icons/") ||
-    path.startsWith("/icon") ||
-    path.startsWith("/apple-icon")
-  );
+// Pages that need a signed-in user. Everything else is public, so that
+// robots.txt, sitemap.xml, the share image and the install files load without a
+// session, and an address that doesn't exist gets a real 404 instead of the login page.
+const PROTECTED = ["/library", "/upload", "/ask", "/reminders", "/settings", "/documents", "/admin", "/reset-password"];
+
+function isProtectedPath(path: string) {
+  return PROTECTED.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
 // Where a signed-in user lands, and pages they should skip once signed in.
@@ -56,7 +48,7 @@ export async function updateSession(request: NextRequest) {
   // API routes check the user themselves and answer 401 as JSON; a redirect
   // to the login page would only confuse a fetch() in the browser.
   if (!signedIn && path.startsWith("/api/")) return response;
-  if (!signedIn && !isPublicPath(path)) return redirectTo("/login");
+  if (!signedIn && isProtectedPath(path)) return redirectTo("/login");
   if (signedIn && SIGNED_OUT_ONLY.includes(path)) return redirectTo(HOME);
 
   return response;

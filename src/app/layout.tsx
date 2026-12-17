@@ -3,6 +3,7 @@ import { Heebo } from "next/font/google";
 import "./globals.css";
 import { AccessibilityMenu } from "@/components/accessibility-menu";
 import { A11Y_KEY } from "@/lib/a11y";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const A11Y_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(A11Y_KEY)})||"{}"),c=document.documentElement.classList;if(p.size)c.add("a11y-size-"+p.size);if(p.contrast)c.add("a11y-contrast");if(p.links)c.add("a11y-links");if(p.font)c.add("a11y-font");if(p.motion)c.add("a11y-motion")}catch(e){}`;
 
@@ -12,8 +13,19 @@ const heebo = Heebo({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "DocMind: המסמכים שלך, מסודרים",
-  description: "ארגון מסמכים אישיים עם בינה מלאכותית: סיווג, חילוץ פרטים, חיפוש ושאלות.",
+  description: SITE_DESCRIPTION,
+  // Link previews in WhatsApp and social apps. The image is src/app/opengraph-image.tsx.
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "DocMind",
+    url: "/",
+    title: "DocMind: המסמכים שלך, מסודרים",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
   applicationName: "DocMind",
   // iOS: open from the home screen as an app, with the app's name under the icon.
   appleWebApp: { capable: true, title: "DocMind", statusBarStyle: "default" },

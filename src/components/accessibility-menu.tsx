@@ -76,9 +76,9 @@ export function AccessibilityMenu() {
         aria-haspopup="dialog"
         aria-label="תפריט נגישות"
         title="תפריט נגישות"
-        className="fixed start-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg md:bottom-4"
+        className="a11y-fab fixed start-3 z-30 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
       >
-        <Accessibility size={26} aria-hidden="true" />
+        <Accessibility size={24} aria-hidden="true" />
       </button>
 
       {/* A native modal dialog: focus moves in, Esc closes it, focus returns to the button. */}
