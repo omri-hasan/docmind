@@ -66,9 +66,9 @@ sequenceDiagram
 |---|---|---|
 | ממשק | Next.js 16 (App Router), React 19, Tailwind 4 | דפים, טפסים, מסכים מותאמים לטלפון, PWA |
 | הצפנה | Web Crypto: AES-GCM, PBKDF2 | `src/lib/vault/crypto.ts`. כל ערך מוצפן עם "הקשר" (למשל `document:<id>:summary`), כדי שאי אפשר יהיה להחליף ערכים בין רשומות |
-| שרת | Route Handlers ו-Server Actions ב-Vercel | בדיקת משתמש, מכסות, העברה ל-Claude |
+| שרת | Route Handlers ו-Server Actions ב-Vercel, במומבאי (`bom1`), ליד מסד הנתונים | בדיקת משתמש, מכסות, העברה ל-Claude |
 | AI | Claude API (`claude-opus-5-5`) | ניתוח מסמכים ותשובות עם ציטוטים |
-| נתונים | Supabase Postgres עם RLS | הטבלאות: `profiles`, `vaults`, `documents`, `user_catalog`, `chat_messages`, `reminders`, `ai_usage` |
+| נתונים | Supabase Postgres עם RLS, במומבאי (`ap-south-1`) | הטבלאות: `profiles`, `vaults`, `documents`, `user_catalog`, `chat_messages`, `reminders`, `ai_usage` |
 | קבצים | Supabase Storage פרטי | קבצים מוצפנים בלבד |
 | התחברות | Supabase Auth | אימייל וסיסמה, Google, איפוס סיסמה |
 
