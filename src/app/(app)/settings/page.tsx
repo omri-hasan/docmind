@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LogOut, ShieldCheck, Tags } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { signOut } from "../../login/actions";
+import { AccountActivity } from "./account-activity";
 import { ChangePassphrase } from "./change-passphrase";
 import { DeleteAccount } from "./delete-account";
 
@@ -39,6 +40,10 @@ export default function SettingsPage() {
       </Link>
 
       <ChangePassphrase />
+
+      <Suspense fallback={null}>
+        <AccountActivity />
+      </Suspense>
 
       <Link
         href="/privacy"

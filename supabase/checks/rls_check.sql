@@ -27,6 +27,13 @@ where n.nspname = 'public' and c.relkind = 'r' and c.relname <> 'ai_usage'
 
 union all
 
+-- 3b. The audit log must be read-only for signed-in users.
+select 'audit log is writable: ' || privilege_type, table_name
+from information_schema.role_table_grants
+where table_schema = 'public' and table_name = 'audit_log' and grantee = 'authenticated'
+
+union all
+
 -- 4. The documents bucket must be private.
 select 'bucket is public', id
 from storage.buckets

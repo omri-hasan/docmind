@@ -6,6 +6,7 @@ import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { AuditLog, type AuditRow } from "./audit-log";
 import { BlockButton } from "./block-button";
 
 export const metadata: Metadata = { title: "ניהול המערכת · DocMind" };
@@ -90,9 +91,10 @@ async function AdminContent() {
   }
 
   const supabase = await createClient();
-  const [overviewRes, usersRes] = await Promise.all([
+  const [overviewRes, usersRes, auditRes] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase.rpc("admin_users"),
+    supabase.rpc("admin_audit_log"),
   ]);
   if (overviewRes.error || usersRes.error) {
     console.error("admin: load failed", overviewRes.error?.code, usersRes.error?.code);
@@ -102,6 +104,8 @@ async function AdminContent() {
       </div>
     );
   }
+
+  if (auditRes.error) console.error("admin: audit log failed", auditRes.error.code);
 
   const o = overviewRes.data as Overview;
   const users = (usersRes.data ?? []) as AdminUser[];
@@ -191,6 +195,8 @@ async function AdminContent() {
           </table>
         </div>
       </section>
+
+      <AuditLog rows={(auditRes.data ?? []) as AuditRow[]} errorCode={auditRes.error?.code} />
     </>
   );
 }
