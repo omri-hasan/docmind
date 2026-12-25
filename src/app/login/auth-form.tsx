@@ -39,7 +39,7 @@ export function AuthForm() {
           className="flex w-full items-center justify-center gap-3 rounded-xl border border-stone-500 bg-white px-4 py-3 font-medium transition hover:bg-stone-50"
         >
           <GoogleIcon />
-          המשך עם Google
+          {isLogin ? "התחברות עם Google" : "הרשמה עם Google"}
         </button>
       </form>
 

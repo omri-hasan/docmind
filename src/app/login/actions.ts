@@ -82,7 +82,12 @@ export async function signInWithGoogle(): Promise<void> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${await siteOrigin()}/auth/callback` },
+    options: {
+      redirectTo: `${await siteOrigin()}/auth/callback`,
+      // Always show Google's account list. Without it, Google silently continues
+      // with whichever account is already signed in to this browser.
+      queryParams: { prompt: "select_account" },
+    },
   });
   if (error || !data.url) redirect("/auth/error");
   redirect(data.url);
